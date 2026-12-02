@@ -13,8 +13,11 @@ function mount(page:HTMLElement){
       const terminal=page.querySelector<HTMLAnchorElement>('a[data-return]');
       if(terminal){event.preventDefault();markReturn();location.assign(terminal.href);return;}
     }
-    if(event.target instanceof Element && event.target.closest('a,button,input,select,textarea,summary,video,[contenteditable]'))return;
-    const destination=event.key.toLowerCase()==='n'?page.dataset.next:event.key.toLowerCase()==='p'?page.dataset.prev:undefined;
+    // Presenter clickers send PageDown/PageUp or arrows; N/P work too. They keep working after
+    // clicking a demo button; only text fields keep the keys for themselves.
+    if(event.target instanceof Element && event.target.closest('input,select,textarea,video,[contenteditable]'))return;
+    const key=event.key.toLowerCase();
+    const destination=['n','pagedown','arrowright'].includes(key)?page.dataset.next:['p','pageup','arrowleft'].includes(key)?page.dataset.prev:undefined;
     if(destination){event.preventDefault();location.assign(destination);}
   });
   let motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;

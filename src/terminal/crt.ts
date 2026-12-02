@@ -12,6 +12,7 @@ const fixed: Record<string, Palette> = {
   'what-is-a-framework': {bg:'#0f2420', fg:'#f3e3a2', dim:'#3d5a4f', accent:'#9fe0c4', hot:'#ff7021'},
   'the-map':             {bg:'#14110e', fg:'#f5ecdf', dim:'#4a3f33', accent:'#ff9a52', hot:'#5fd4ff'},
   'usage-and-satisfaction': {bg:'#0d1726', fg:'#e6f0ff', dim:'#263d5c', accent:'#7fb2ff', hot:'#ff7021'},
+  'references':          {bg:'#120d0a', fg:'#fff3e6', dim:'#4a3a2e', accent:'#ff7021', hot:'#ffd29a'},
   'pick-a-stack':        {bg:'#141d08', fg:'#f0ffbd', dim:'#34461a', accent:'#c8f05a', hot:'#ff7021'},
 };
 /** CRT colours for a chapter: frameworks glow in their own colour on a deep tint of it. */
@@ -116,7 +117,15 @@ function pick(ctx:Ctx, p:Palette, t:number) {
   opts.forEach((o,j)=>label(ctx,(j===i?'▶ ':'  ')+o,330,230+j*44,19,j===i?p.accent:p.dim));
 }
 
+// Closing · a big blinking question.
+function thanks(ctx:Ctx, p:Palette, t:number) {
+  label(ctx,'THANK YOU',384,250,52,p.fg,'center');
+  label(ctx,'QUESTIONS?'+(Math.floor(t*1.6)%2?'█':' '),384,330,34,p.accent,'center');
+  label(ctx,'SOURCES ON SCREEN · NOTES AT /NOTES',384,420,14,p.dim,'center');
+}
+
 const programs: Record<string, (ctx:Ctx,p:Palette,t:number)=>void> = {
+  references:thanks,
   'what-is-a-framework':stack, 'the-map':mapProgram, 'usage-and-satisfaction':surveyProgram, 'pick-a-stack':pick,
 };
 

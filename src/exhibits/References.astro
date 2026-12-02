@@ -1,0 +1,21 @@
+---
+import {chapters, route} from '../chapters';
+import survey from '../survey.json';
+// Every source cited anywhere in the talk, grouped by the chapter that uses it.
+const groups = chapters
+  .map(chapter => ({chapter, sources: [...chapter.notes.sources]}))
+  .filter(group => group.sources.length);
+---
+<section class="experiment refs" aria-label="References">
+  <div class="refs-grid">
+    {groups.map(({chapter, sources}) => <div class="refs-group">
+      <a class="refs-chapter pixel" href={route(chapter)}>{String(chapter.index + 1).padStart(2, '0')} · {chapter.title}</a>
+      <ul>{sources.map(([title, link]) => <li><a href={link}>{title}</a></li>)}</ul>
+    </div>)}
+    <div class="refs-group">
+      <span class="refs-chapter pixel">Survey data</span>
+      <ul><li><a href={survey.source}>State of JavaScript {survey.year} ({survey.totalRespondents.toLocaleString('en-US')} respondents)</a></li></ul>
+    </div>
+  </div>
+  <p class="refs-foot">Facts and version numbers checked in December 2026. <a href="/notes/">Printable speaker notes →</a></p>
+</section>

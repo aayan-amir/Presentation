@@ -15,7 +15,7 @@ const measures=[
     <div class="survey-scale mono" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
     {survey.rows.map(row=><div class="row"><b>{row.name}</b><i style={`--rate:${row[metric.key]}%`} aria-hidden="true"></i><span>{row[metric.key]}%</span></div>)}
   </div>)}
-  <p class="experiment-note">The {survey.year} survey received {survey.totalRespondents.toLocaleString('en-US')} responses overall. The two measures describe different groups.</p>
+  <p class="experiment-note">The {survey.year} survey received {survey.totalRespondents.toLocaleString('en-US')} responses overall. The two measures describe different groups, and respondents chose to take part, so they are not a random sample of all developers.</p>
   <details>
     <summary>View data table</summary>
     <table><thead><tr><th scope="col">Framework</th><th scope="col">Usage</th><th scope="col">Satisfaction</th></tr></thead>

@@ -1,6 +1,6 @@
 import {frameworks, tiers, type Framework} from './frameworks';
 
-type Kind = 'intro' | 'map' | 'framework' | 'survey' | 'choose';
+type Kind = 'intro' | 'map' | 'framework' | 'survey' | 'choose' | 'refs';
 interface Notes {script: readonly string[]; sources: readonly (readonly [string, string])[]}
 export interface Chapter {
   slug: string;
@@ -21,13 +21,14 @@ export interface Chapter {
 
 const opening: Omit<Chapter, 'index' | 'atmosphere'>[] = [
   {
-    slug: 'what-is-a-framework', title: 'What is a web framework?', discipline: 'Start here', screen: 'WEB FRAMEWORKS', kind: 'intro', seconds: 60,
-    claim: 'A framework gives you ready-made answers for the jobs every website has: pages, URLs, data and interactivity.',
+    slug: 'what-is-a-framework', title: 'What is a web framework?', discipline: 'Start here', screen: 'WEB FRAMEWORKS', kind: 'intro', seconds: 80,
+    claim: 'There is no best framework, only the best fit for what your site mostly does. Let’s find out what each one is good at.',
     notes: {
       script: [
-        'Every website is built from the same three things the browser understands: HTML for structure, CSS for looks and JavaScript for behaviour.',
-        'Frameworks sit on top of that in two layers. UI frameworks like React build the interactive pieces. Full-stack frameworks like Next.js add pages, URLs, servers and data loading around them.',
-        'Today we will meet the main ones in both layers, then look at which ones people actually like using.',
+        'My point today: there is no best framework, only the best fit for what your site mostly does. Keep that in mind on every page.',
+        'Every website is built from the same three things the browser understands: HTML for structure, CSS for looks and JavaScript for behaviour. A framework gives you ready-made answers for the jobs every site has: pages, URLs, data and interactivity.',
+        'One idea you need for the rest of the talk: a page can be built in the browser, on your device, or on the server, a computer somewhere else that sends finished HTML. Fast content sites lean on the server; very interactive apps lean on the browser.',
+        'Frameworks come in two layers. UI frameworks like React build the interactive pieces. Full-stack frameworks like Next.js add pages, servers and data loading around them. We will meet the main ones in both layers, then see which ones developers actually like.',
       ],
       sources: [['MDN: Introduction to client-side frameworks', 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Frameworks_libraries/Introduction']],
     },
@@ -47,7 +48,7 @@ const opening: Omit<Chapter, 'index' | 'atmosphere'>[] = [
 ];
 
 const fromFramework = (fw: Framework): Omit<Chapter, 'index' | 'atmosphere'> => ({
-  slug: fw.slug, title: fw.name, discipline: `${tiers[fw.tier].label} · ${fw.tagline}`, screen: fw.name.toUpperCase(),
+  slug: fw.slug, title: fw.name, discipline: `${fw.kindLabel ?? tiers[fw.tier].label} · ${fw.tagline}`, screen: fw.name.toUpperCase(),
   claim: fw.bigIdea, kind: 'framework', framework: fw, seconds: 50, notes: {script: fw.script, sources: fw.sources},
 });
 
@@ -60,6 +61,7 @@ const closing: Omit<Chapter, 'index' | 'atmosphere'>[] = [
         'These numbers are from the State of JavaScript 2025 survey. Usage means people who have used it. Satisfaction means users who would use it again.',
         'Next.js leads usage by a mile at 59%, but has the lowest satisfaction here. Astro and SvelteKit are used less but loved more.',
         'So popular is not the same as pleasant. Both numbers matter when you choose.',
+        'One caveat: the people who answer this survey are keen developers who chose to take part, not a random sample, so read it as a strong signal rather than the whole truth.',
       ],
       sources: [['State of JavaScript 2025: meta-frameworks', 'https://2025.stateofjs.com/en-US/libraries/meta-frameworks/']],
     },
@@ -71,7 +73,21 @@ const closing: Omit<Chapter, 'index' | 'atmosphere'>[] = [
       script: [
         'To finish: there is no best framework, only a best fit.',
         'Mostly content? Astro. A React app with lots of data? Next.js or TanStack Start. Love Svelte or Vue? SvelteKit or Nuxt. A big enterprise team? Angular.',
-        'Learn the web platform underneath first. Every framework we saw is built on the same HTML, CSS and JavaScript. Thank you, any questions?',
+        'Learn the web platform underneath first. Every framework we saw is built on the same HTML, CSS and JavaScript.',
+      ],
+      sources: [],
+    },
+  },
+  {
+    slug: 'references', title: 'References & questions', discipline: 'Thank you', screen: 'QUESTIONS?', kind: 'refs', seconds: 20,
+    claim: 'Every fact in this talk links back to its source. Thank you for listening. Questions?',
+    notes: {
+      script: [
+        'Thank you. All my sources are on this page, and the code and numbers are on each framework page. Happy to take questions.',
+        'If asked "which should I learn first?": learn plain JavaScript first, then React for jobs or Svelte or Vue for the gentlest start.',
+        'If asked "is jQuery dead?": still on many old sites, but new projects use the browser’s built-in features or a framework instead.',
+        'If asked "why not Express, Django or Laravel?": those are back-end frameworks. This talk covers front-end and full-stack JavaScript frameworks, though htmx shows how they can work together.',
+        'If asked "why trust the survey?": it is self-selected, so I treat it as a signal and pair it with release data from each project’s official blog.',
       ],
       sources: [],
     },

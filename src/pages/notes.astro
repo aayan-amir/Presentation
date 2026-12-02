@@ -1,0 +1,36 @@
+---
+// Speaker notes for printing or a second screen, so the script never appears on the projected page.
+import Layout from '../layouts/Layout.astro';
+import {chapters, route} from '../chapters';
+const total = chapters.reduce((sum, chapter) => sum + chapter.seconds, 0);
+const minutes = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+let running = 0;
+const timeline = chapters.map(chapter => {const start = running; running += chapter.seconds; return start;});
+---
+<Layout title="Speaker notes — Modern Web Frameworks" description="Printable speaker notes and timings for the Modern Web Frameworks talk.">
+  <main class="notes">
+    <header>
+      <h1 class="pixel">Modern Web Frameworks · speaker notes</h1>
+      <p>{chapters.length} chapters · about {Math.round(total / 60)} minutes · keys: ←/→ or PageUp/PageDown (clickers) move between chapters, Esc returns to the terminal.</p>
+    </header>
+    {chapters.map((chapter, i) => <article>
+      <h2><span class="pixel">{String(i + 1).padStart(2, '0')} · {minutes(timeline[i])}</span> <a href={route(chapter)}>{chapter.title}</a> <small>~{chapter.seconds}s</small></h2>
+      <p class="say"><b>On screen:</b> {chapter.claim}</p>
+      <ol>{chapter.notes.script.map(line => <li>{line}</li>)}</ol>
+    </article>)}
+  </main>
+</Layout>
+<style>
+  .notes{max-width:860px;margin:0 auto;padding:32px 20px 64px;line-height:1.5}
+  header{margin-bottom:24px}
+  h1{font-size:28px;font-weight:400;margin-bottom:8px}
+  header p{color:var(--color-muted)}
+  article{padding:16px 0;border-top:1px solid var(--color-line);break-inside:avoid}
+  h2{font-size:18px;margin:0 0 6px}
+  h2 span{font-size:13px;font-weight:400;color:var(--color-muted);margin-right:6px}
+  h2 small{font-weight:400;color:var(--color-muted);font-size:13px}
+  .say{font-size:14px;color:var(--color-ink-2);margin-bottom:6px}
+  ol{margin:0;padding-left:20px}
+  li{margin:4px 0}
+  @media print{a{text-decoration:none;color:inherit}.notes{padding:0}}
+</style>

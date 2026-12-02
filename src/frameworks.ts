@@ -8,6 +8,10 @@ export interface Framework {
   slug: string;
   name: string;
   tier: Tier;
+  /** Overrides the tier label, e.g. "HTML-first library". */
+  kindLabel?: string;
+  /** File name shown on the code window. */
+  file: string;
   /** Short line for the CRT and menus. */
   tagline: string;
   /** The one sentence you want the room to remember. */
@@ -41,11 +45,11 @@ export const tiers: Record<Tier, {label: string; blurb: string}> = {
 
 export const frameworks: readonly Framework[] = [
   {
-    slug: 'react', survey: {usage: 85, satisfaction: 72}, name: 'React', tier: 'ui', color: '#61dafb', ink: '#06222b',
+    slug: 'react', file: 'Counter.jsx', survey: {usage: 85, satisfaction: 72}, name: 'React', tier: 'ui', color: '#61dafb', ink: '#06222b',
     tagline: 'Components + a virtual DOM',
     bigIdea: 'Describe what the screen should look like for the current state, and React works out what to change.',
     by: 'Meta', since: '2013', status: 'React 19.3 (Sept 2026) · React Compiler 1.0 stable',
-    reactivity: 'Re-render + virtual DOM diff; the compiler auto-memoizes',
+    reactivity: 'Re-runs the component, compares it with the last version, and patches only the differences',
     renders: ['CSR', 'SSR', 'Streaming', 'Server components'],
     codeLang: 'jsx', codeNote: 'State lives in a hook. Calling setCount re-runs the function and React updates only what changed.',
     code: `function Counter() {
@@ -62,16 +66,16 @@ export const frameworks: readonly Framework[] = [
     script: [
       'React is the one most of you will meet first. It came out of Facebook in 2013 and it is still the default choice for a lot of companies.',
       'The idea: a component is a function. You give it state, it returns what the screen should look like, and React compares that with the last version and patches the page.',
-      'Keep this counter in mind: we will see the same button written in four other frameworks.',
+      'Keep this counter in mind: we will see the same button written in six other frameworks.',
     ],
     sources: [['React docs', 'https://react.dev/learn'], ['React 19.3 release', 'https://react.dev/blog/2026/09/09/react-19-3'], ['React Compiler 1.0', 'https://react.dev/blog/2025/10/07/react-compiler-1']],
   },
   {
-    slug: 'vue', survey: {usage: 52, satisfaction: 84}, name: 'Vue', tier: 'ui', color: '#42b883', ink: '#0b2a1f',
+    slug: 'vue', file: 'Counter.vue', survey: {usage: 52, satisfaction: 84}, name: 'Vue', tier: 'ui', color: '#42b883', ink: '#0b2a1f',
     tagline: 'Approachable, template-first',
     bigIdea: 'HTML-like templates plus reactive state: change a value and the template that uses it updates.',
-    by: 'Evan You & community', since: '2014', status: 'Vue 3.5 stable · 3.6 (Vapor Mode) in release candidate',
-    reactivity: 'Reactive refs; Vapor Mode can skip the virtual DOM',
+    by: 'Evan You & community', since: '2014', status: 'Vue 3.5 stable · 3.6 in release candidate',
+    reactivity: 'Reactive values: change one and the template updates',
     renders: ['CSR', 'SSR'],
     codeLang: 'vue', codeNote: 'A single-file component: script, template and styles live together. count++ just works.',
     code: `<script setup>
@@ -88,16 +92,16 @@ const count = ref(0)
     script: [
       'Vue was created by Evan You after working with AngularJS at Google. He wanted the good parts with less ceremony.',
       'Look at the code: a template that reads like HTML, and count plus plus just works because count is reactive.',
-      'The next big step is Vapor Mode, which drops the virtual DOM entirely. It is in release candidate right now.',
+      'The next big step, Vapor Mode, updates the page directly instead of comparing copies of it. It is in release candidate right now.',
     ],
     sources: [['Vue docs', 'https://vuejs.org/guide/introduction.html'], ['Vue 3.6 RC notes', 'https://github.com/vuejs/core/releases']],
   },
   {
-    slug: 'angular', survey: {usage: 48, satisfaction: 48}, name: 'Angular', tier: 'ui', color: '#ff4f6d', ink: '#2e0611',
+    slug: 'angular', file: 'counter.ts', survey: {usage: 48, satisfaction: 48}, name: 'Angular', tier: 'ui', color: '#ff4f6d', ink: '#2e0611',
     tagline: 'The batteries-included platform',
     bigIdea: 'One opinionated platform with routing, forms, HTTP and testing built in, so big teams build the same way.',
-    by: 'Google', since: '2016 (AngularJS 2010)', status: 'Angular 22 (2026): signals, zoneless, OnPush by default',
-    reactivity: 'Signals (zoneless change detection)',
+    by: 'Google', since: '2016 (AngularJS 2010)', status: 'Angular 22 (2026), rebuilt around signals',
+    reactivity: 'Signals: values that update exactly what uses them',
     renders: ['CSR', 'SSR', 'SSG'],
     codeLang: 'ts', codeNote: 'A class with a decorator. The count is a signal: read it with count(), change it with update.',
     code: `@Component({
@@ -112,7 +116,7 @@ export class Counter {
 }`,
     useWhen: ['Large teams and long-lived enterprise apps', 'You want one official answer for everything', 'You like TypeScript classes and structure'],
     skipWhen: ['Small or quick projects', 'Content sites and blogs'],
-    fact: 'Angular rebuilt its reactivity around signals, and new apps now run without Zone.js by default.',
+    fact: 'Angular has quietly reinvented itself: new apps track changes with signals, which makes them faster and easier to debug than older Angular.',
     script: [
       'Angular is Google\'s framework and it is the most complete out of the box: router, forms, HTTP client and test runner are all included.',
       'Modern Angular looks very different from a few years ago. State is a signal, and the framework updates exactly the parts that read it.',
@@ -121,11 +125,11 @@ export class Counter {
     sources: [['Angular docs', 'https://angular.dev/overview'], ['Angular v22 event page', 'https://angular.dev/events/v22']],
   },
   {
-    slug: 'svelte', survey: {usage: 27, satisfaction: 86}, name: 'Svelte', tier: 'ui', color: '#ff3e00', ink: '#2b0a00',
-    tagline: 'The framework that compiles away',
-    bigIdea: 'Svelte is a compiler: it turns your components into small, direct DOM updates at build time.',
+    slug: 'svelte', file: 'Counter.svelte', survey: {usage: 27, satisfaction: 86}, name: 'Svelte', tier: 'ui', color: '#ff3e00', ink: '#2b0a00',
+    tagline: 'The compiler-first framework',
+    bigIdea: 'Svelte is a compiler: most of the work happens at build time, so the browser gets small, direct page updates and only a tiny runtime.',
     by: 'Rich Harris & community', since: '2016', status: 'Svelte 5 (runes) stable',
-    reactivity: 'Compiled; runes like $state and $derived',
+    reactivity: 'Compiled: mark values with $state and they update the page',
     renders: ['CSR', 'SSR'],
     codeLang: 'svelte', codeNote: 'The least code of any counter here. $state marks the reactive value; the compiler does the rest.',
     code: `<script>
@@ -139,17 +143,17 @@ export class Counter {
     skipWhen: ['You need a huge third-party component market', 'Your team is already invested in React'],
     fact: 'Rich Harris created Svelte while building interactive news graphics, where small, fast pages matter.',
     script: [
-      'Svelte flips the model. Instead of shipping a framework to the browser, it compiles your components into plain JavaScript at build time.',
+      'Svelte flips the model. Instead of doing the work in the browser, it does most of it at build time, turning your components into lean JavaScript with only a tiny runtime.',
       'Compare this counter with React\'s: no hooks, no setState. You mark a value with dollar-state and assign to it.',
       'It regularly tops developer satisfaction surveys, even though fewer people use it day to day.',
     ],
     sources: [['Svelte docs', 'https://svelte.dev/docs/svelte/overview'], ['What are runes?', 'https://svelte.dev/blog/runes']],
   },
   {
-    slug: 'solid', survey: {usage: 10, satisfaction: 89}, name: 'Solid', tier: 'ui', color: '#4f88c6', ink: '#07182b',
+    slug: 'solid', file: 'Counter.jsx', survey: {usage: 10, satisfaction: 89}, name: 'Solid', tier: 'ui', color: '#4f88c6', ink: '#07182b',
     tagline: 'React-like syntax, no re-renders',
     bigIdea: 'Components run once; fine-grained signals update the exact text or attribute that changed.',
-    by: 'Ryan Carniato & community', since: '2018 (1.0 in 2021)', status: 'Solid 2.0 stable (Nov 2026) · SolidStart 2 for full-stack',
+    by: 'Ryan Carniato & community', since: '2018 (1.0 in 2021)', status: 'Solid 2.0 stable (Nov 2026) · SolidStart for full-stack apps',
     reactivity: 'Fine-grained signals, no virtual DOM',
     renders: ['CSR', 'SSR', 'Streaming'],
     codeLang: 'jsx', codeNote: 'Looks like React, behaves differently: count() is a signal read, and the function never runs again.',
@@ -163,20 +167,20 @@ export class Counter {
 }`,
     useWhen: ['Performance-critical UI', 'You know React and want something faster with similar syntax', 'You want to learn how signals work'],
     skipWhen: ['You need lots of ready-made components', 'Mainstream hiring matters most'],
-    fact: 'Solid helped popularise signals, the reactivity model Angular, Qwik and Vue Vapor Mode now use too.',
+    fact: 'Solid helped popularise "signals" (values that notify exactly what depends on them). Angular and Qwik now build on them too.',
     script: [
       'Solid looks almost exactly like React, which is the point. But the component function runs only once.',
       'When count changes, Solid does not re-render the component. It updates the single text node that reads count.',
-      'Version 2.0 went stable just weeks ago, after five years, and its ideas have spread to most of the frameworks you just saw.',
+      'Version 2.0 went stable just weeks ago, after five years, and its "signals" idea now shows up in Angular and Qwik too.',
     ],
-    sources: [['Solid docs', 'https://docs.solidjs.com/'], ['Solid 2.0 stable report', 'https://alternativeto.net/news/2026/11/solid-2-0-reaches-stable-after-five-years-rebuilding-async-into-its-reactive-core/']],
+    sources: [['Solid docs', 'https://docs.solidjs.com/'], ['Solid release notes', 'https://github.com/solidjs/solid/releases']],
   },
   {
-    slug: 'next-js', survey: {usage: 59, satisfaction: 55}, name: 'Next.js', tier: 'fullstack', builtOn: 'React', color: '#f2f2f2', ink: '#0a0a0a',
+    slug: 'next-js', file: 'app/missions/page.tsx', survey: {usage: 59, satisfaction: 55}, name: 'Next.js', tier: 'fullstack', builtOn: 'React', color: '#f2f2f2', ink: '#0a0a0a',
     tagline: 'Full-stack React',
     bigIdea: 'React that runs on the server too: pages can fetch data before they reach the browser.',
-    by: 'Vercel', since: '2016', status: 'Next.js 16 (Turbopack by default) · 16.4 latest (Oct 2026)',
-    reactivity: 'React (Server + Client Components)',
+    by: 'Vercel', since: '2016', status: 'Next.js 16 · 16.4 latest (Oct 2026)',
+    reactivity: 'React, split into server and browser components',
     renders: ['SSR', 'SSG', 'Streaming', 'Server components'],
     codeLang: 'tsx', codeNote: 'This component runs on the server: it can await the database directly, and no data-fetching code ships to the browser.',
     code: `// app/missions/page.tsx: runs on the server
@@ -199,7 +203,7 @@ export default async function Page() {
     sources: [['Next.js docs', 'https://nextjs.org/docs'], ['Next.js 16', 'https://nextjs.org/blog/next-16'], ['Next.js 16.4', 'https://nextjs.org/blog/next-16-4']],
   },
   {
-    slug: 'nuxt', survey: {usage: 23, satisfaction: 80}, name: 'Nuxt', tier: 'fullstack', builtOn: 'Vue', color: '#00dc82', ink: '#022a18',
+    slug: 'nuxt', file: 'pages/missions.vue', survey: {usage: 23, satisfaction: 80}, name: 'Nuxt', tier: 'fullstack', builtOn: 'Vue', color: '#00dc82', ink: '#022a18',
     tagline: 'Full-stack Vue',
     bigIdea: 'Next.js for Vue: file-based pages, server rendering and API routes, with less setup.',
     by: 'NuxtLabs (part of Vercel since 2025) & community', since: '2016', status: 'Nuxt 4 (4.6, Oct 2026) · Nuxt 5 in development',
@@ -227,7 +231,7 @@ const { data: missions } = await useFetch('/api/missions')
     sources: [['Nuxt docs', 'https://nuxt.com/docs'], ['Nuxt 4 announcement', 'https://nuxt.com/blog/v4']],
   },
   {
-    slug: 'sveltekit', survey: {usage: 17, satisfaction: 88}, name: 'SvelteKit', tier: 'fullstack', builtOn: 'Svelte', color: '#ff6a33', ink: '#2b0d00',
+    slug: 'sveltekit', file: '+page.server.ts · +page.svelte', survey: {usage: 17, satisfaction: 88}, name: 'SvelteKit', tier: 'fullstack', builtOn: 'Svelte', color: '#ff6a33', ink: '#2b0d00',
     tagline: 'Full-stack Svelte',
     bigIdea: 'Routes are folders; a load function on the server feeds data to the page.',
     by: 'Svelte team (Vercel-sponsored)', since: '2022 (1.0)', status: 'SvelteKit 2 stable · SvelteKit 3 in release candidate',
@@ -255,7 +259,7 @@ export async function load() {
     sources: [['SvelteKit docs', 'https://svelte.dev/docs/kit/introduction'], ['SvelteKit 3 RC', 'https://svelte.dev/blog/sveltekit-3-release-candidate']],
   },
   {
-    slug: 'astro', survey: {usage: 27, satisfaction: 94}, name: 'Astro', tier: 'fullstack', builtOn: 'Any (React, Vue, Svelte, Solid…)', color: '#bc52ee', ink: '#1f0729',
+    slug: 'astro', file: 'src/pages/index.astro', survey: {usage: 27, satisfaction: 94}, name: 'Astro', tier: 'fullstack', builtOn: 'Any (React, Vue, Svelte, Solid…)', color: '#bc52ee', ink: '#1f0729',
     tagline: 'Content first, islands of JS',
     bigIdea: 'Ship HTML by default, and add JavaScript only to the interactive "islands" that need it.',
     by: 'The Astro team', since: '2021 (1.0 in 2022)', status: 'Astro 6 (March 2026)',
@@ -263,6 +267,7 @@ export async function load() {
     renders: ['SSG', 'SSR', 'Islands'],
     codeLang: 'astro', codeNote: 'The top runs at build or request time. Only <Counter> ships JavaScript, and only when it scrolls into view.',
     code: `---
+import Counter from '../components/Counter.jsx';
 const missions = await getCollection('missions');
 ---
 <ul>
@@ -281,7 +286,7 @@ const missions = await getCollection('missions');
     sources: [['Astro docs', 'https://docs.astro.build/'], ['Astro 6', 'https://astro.build/blog/astro-6'], ['Islands architecture', 'https://docs.astro.build/en/concepts/islands/']],
   },
   {
-    slug: 'react-router', survey: {usage: 14, satisfaction: 68, label: 'as Remix'}, name: 'React Router', tier: 'fullstack', builtOn: 'React', color: '#f44250', ink: '#2b0509',
+    slug: 'react-router', file: 'app/routes/missions.tsx', survey: {usage: 14, satisfaction: 68, label: 'as Remix'}, name: 'React Router', tier: 'fullstack', builtOn: 'React', color: '#f44250', ink: '#2b0509',
     tagline: 'Remix lives on here',
     bigIdea: 'Web-standard routing for React: each route can load data and handle form posts on the server.',
     by: 'Shopify (Remix team)', since: '2014 · framework mode since v7 (2024)', status: 'React Router v8 (June 2026) · Remix v2 merged into it',
@@ -302,7 +307,7 @@ export default function Missions({ loaderData }) {
 }`,
     useWhen: ['React apps built around forms and URLs', 'You want web standards (Request, Response, forms)', 'Upgrading an older React Router or Remix app'],
     skipWhen: ['Mostly static content sites', 'You want React Server Components as the main model'],
-    fact: 'Remix version 2 was merged into React Router v7. "Remix 3" (two pages ahead) is a completely different project.',
+    fact: 'Remix version 2 was merged into React Router v7. "Remix 3", the last framework in this talk, is a completely different project.',
     script: [
       'React Router is the oldest router for React, and since version 7 it can be a full framework. That is because Remix merged into it.',
       'Each route exports a loader for reading data and an action for handling forms, both on the server.',
@@ -311,11 +316,11 @@ export default function Missions({ loaderData }) {
     sources: [['React Router docs', 'https://reactrouter.com/home'], ['React Router v8', 'https://remix.run/blog/react-router-v8']],
   },
   {
-    slug: 'qwik', survey: {usage: 3, satisfaction: 64}, name: 'Qwik', tier: 'upcoming', builtOn: 'Its own (JSX)', color: '#ac7ef4', ink: '#170a2e',
+    slug: 'qwik', file: 'counter.tsx', survey: {usage: 3, satisfaction: 64}, name: 'Qwik', tier: 'upcoming', builtOn: 'Its own (JSX)', color: '#ac7ef4', ink: '#170a2e',
     tagline: 'Resumable, not hydrated',
     bigIdea: 'The page resumes where the server left off, so almost no JavaScript runs until you interact.',
     by: 'Builder.io (Miško Hevery, creator of AngularJS)', since: '2022 (1.0 in 2023)', status: 'Qwik 1.x stable · Qwik 2.0 in release candidate',
-    reactivity: 'Signals + resumability',
+    reactivity: 'Signals, plus picking up exactly where the server stopped',
     renders: ['SSR', 'SSG', 'Resumable', 'Streaming'],
     codeLang: 'tsx', codeNote: 'The $ marks code Qwik can split out and load lazily: the click handler downloads only when someone clicks.',
     code: `export const Counter = component$(() => {
@@ -337,7 +342,7 @@ export default function Missions({ loaderData }) {
     sources: [['Qwik docs', 'https://qwik.dev/docs/'], ['Resumability concept', 'https://qwik.dev/docs/concepts/resumable/']],
   },
   {
-    slug: 'htmx', survey: {usage: 9, satisfaction: 69}, name: 'htmx', tier: 'ui', builtOn: 'Any server (Python, Go, PHP, Node…)', color: '#7ec3e8', ink: '#06202e',
+    slug: 'htmx', file: 'index.html', survey: {usage: 9, satisfaction: 69}, name: 'htmx', tier: 'ui', kindLabel: 'HTML-first library', builtOn: 'Any server (Python, Go, PHP, Node…)', color: '#7ec3e8', ink: '#06202e',
     tagline: 'HTML-first, almost no JavaScript',
     bigIdea: 'Let any HTML element talk to the server and swap in the HTML it sends back. No build step, no components.',
     by: 'Carson Gross (Big Sky Software)', since: '2020 (from intercooler.js, 2013)', status: 'htmx 2 stable',
@@ -362,9 +367,9 @@ export default function Missions({ loaderData }) {
     sources: [['htmx docs', 'https://htmx.org/docs/'], ['Hypermedia Systems (free book)', 'https://hypermedia.systems/']],
   },
   {
-    slug: 'tanstack-start', name: 'TanStack Start', tier: 'upcoming', builtOn: 'React (Solid too)', color: '#ffb547', ink: '#2b1a00',
+    slug: 'tanstack-start', file: 'src/routes/missions.tsx', name: 'TanStack Start', tier: 'upcoming', builtOn: 'React (Solid too)', color: '#ffb547', ink: '#2b1a00',
     tagline: 'Type-safe full-stack React',
-    bigIdea: 'Routes, URL search params and server functions are all fully type-checked, end to end.',
+    bigIdea: 'TypeScript checks your URLs, their search parameters and your server calls, so many bugs are caught before the app even runs.',
     by: 'Tanner Linsley & TanStack', since: '2024 (alpha)', status: 'TanStack Start 1.0 stable (Oct 13, 2026)',
     reactivity: 'React (or Solid)',
     renders: ['SSR', 'Streaming', 'CSR', 'SSG'],
@@ -386,15 +391,15 @@ export const Route = createFileRoute('/missions')({
     script: [
       'TanStack Start is the newest serious option for React. It hit 1.0 in October this year.',
       'Its pitch is type safety everywhere: the URL, its search parameters, and server functions are all checked by TypeScript.',
-      'If Next.js feels like too much magic, this is the main alternative people are moving to.',
+      'If Next.js feels like too much magic, this is one of the strongest alternatives. It was a popular write-in on the 2025 survey before it even hit 1.0.',
     ],
     sources: [['TanStack Start docs', 'https://tanstack.com/start/latest/docs'], ['TanStack Start 1.0', 'https://tanstack.com/blog/tanstack-start-1-0']],
   },
   {
-    slug: 'remix-3', name: 'Remix 3', tier: 'upcoming', builtOn: 'Its own (forked from Preact)', color: '#8ab4ff', ink: '#071733',
+    slug: 'remix-3', file: 'app/routes.ts', name: 'Remix 3', tier: 'upcoming', builtOn: 'Its own (forked from Preact)', color: '#8ab4ff', ink: '#071733',
     tagline: 'Back to web standards',
     bigIdea: 'A fresh full-stack framework built directly on Request, Response and HTML, with no React underneath.',
-    by: 'Shopify (Remix team)', since: '2026', status: 'Release candidate (Aug 2026); 3.0 was planned for Oct 2026, so check remix.run',
+    by: 'Shopify (Remix team)', since: '2026', status: 'Remix 3.0 stable (Oct 1, 2026) · 3.2 latest',
     reactivity: 'Its own lightweight component model',
     renders: ['SSR', 'Streaming'],
     codeLang: 'ts', codeNote: 'A simplified sketch, not the exact final API. The idea is that a route is a function from a web Request to a Response.',
@@ -406,14 +411,14 @@ router.get('/missions', async ({ request }) => {
   \`;
 });`,
     useWhen: ['Experiments and learning how the web platform works', 'Teams who want fewer dependencies'],
-    skipWhen: ['Production apps that need stability today', 'Anything relying on the React ecosystem'],
+    skipWhen: ['Teams that need a large, proven ecosystem today', 'Anything relying on React components and libraries'],
     fact: 'Despite the name, Remix 3 is not an upgrade of Remix 2. Remix 2 users were moved to React Router.',
     script: [
       'Remix 3 is the most radical one on the list. The Remix team left React and built a framework directly on web standards.',
       'A route takes a standard Request and returns a standard Response, the same objects your browser uses.',
-      'It is brand new, so treat it as one to watch rather than one to bet a project on.',
+      'Version 3.0 shipped in October, so it is brand new. Treat it as one to watch rather than one to bet a big project on yet.',
     ],
-    sources: [['Remix 3 release candidate', 'https://remix.run/blog/remix-3-release-candidate'], ['Remix 3 beta preview (InfoQ)', 'https://infoq.com/news/2026/07/remix-3-beta-preview']],
+    sources: [['Remix newsletter #47: Remix 3 is stable', 'https://remix.run/newsletter/47'], ['Remix 3 release candidate', 'https://remix.run/blog/remix-3-release-candidate'], ['Remix 3 beta preview (InfoQ)', 'https://infoq.com/news/2026/07/remix-3-beta-preview']],
   },
 ];
 

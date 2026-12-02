@@ -87,3 +87,15 @@
 [data-stream] .fw-survey i{animation:bar-grow .9s var(--ease-out-expo) both;animation-delay:.6s;transform-origin:left}
 @keyframes bar-grow{from{transform:scaleX(0)}}
 .map-col{gap:6px}.map-node{padding:7px 10px;font-size:14px}
+/* Projector legibility: bigger code, and a visible key for the rendering chips */
+.fw-code pre{font-size:clamp(15px,1.4vw,21px);line-height:1.55}
+.fw-render-key{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:13px;color:var(--color-ink-2)}
+.fw-render-key b{font-weight:400;color:var(--color-ink);margin-right:4px}
+/* References page */
+.refs{padding:clamp(18px,2.4vw,30px);border-radius:var(--radius-panel);background:var(--color-paper);border:1px solid var(--color-line)}
+.refs-grid{columns:3 260px;column-gap:28px}
+.refs-group{break-inside:avoid;margin-bottom:18px}
+.refs-chapter{display:block;font-size:12px;color:var(--color-muted);text-decoration:none;margin-bottom:6px}
+.refs-group ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px}
+.refs-group a{text-underline-offset:3px;text-decoration-color:var(--color-accent)}
+.refs-foot{margin-top:8px;padding-top:12px;border-top:1px solid var(--color-line);font-size:14px;color:var(--color-muted)}

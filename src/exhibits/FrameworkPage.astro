@@ -5,13 +5,13 @@ interface Props { fw: Framework; builtOnHref?: string }
 const {fw, builtOnHref} = Astro.props;
 const allRenders: Render[] = ['CSR', 'SSR', 'SSG', 'Streaming', 'Server components', 'Islands', 'Resumable'];
 const renderHelp: Record<Render, string> = {
-  CSR: 'Client-side rendering: the browser builds the page',
-  SSR: 'Server-side rendering: HTML is built per request',
-  SSG: 'Static generation: HTML is built ahead of time',
-  Streaming: 'HTML is sent in chunks as data arrives',
-  'Server components': 'Components that only ever run on the server',
-  Islands: 'Static HTML with small interactive islands',
-  Resumable: 'Picks up server state without re-running components',
+  CSR: 'the browser builds the page',
+  SSR: 'the server builds the page for each visit',
+  SSG: 'pages are built once, ahead of time',
+  Streaming: 'the page arrives in pieces as data is ready',
+  'Server components': 'some components only ever run on the server',
+  Islands: 'plain HTML with small interactive spots',
+  Resumable: 'the browser continues where the server stopped',
 };
 
 // Tiny build-time highlighter: one pass, single-line tokens only, so each line can animate on its own.
@@ -30,7 +30,7 @@ function highlight(code: string) {
   return (out + escape(code.slice(last))).split('\n');
 }
 const lines = highlight(fw.code);
-const file = {jsx: 'Counter.jsx', vue: 'Component.vue', ts: 'component.ts', svelte: 'Counter.svelte', tsx: 'route.tsx', astro: 'index.astro', html: 'index.html'}[fw.codeLang] ?? fw.codeLang;
+const file = fw.file;
 ---
 <section class="experiment fw" style={`--fw:${fw.color};--fw-ink:${fw.ink}`} aria-label={`${fw.name} at a glance`}>
   <figure class="fw-code">
@@ -39,7 +39,7 @@ const file = {jsx: 'Counter.jsx', vue: 'Component.vue', ts: 'component.ts', svel
     <figcaption>{fw.codeNote}</figcaption>
   </figure>
   <div class="fw-facts">
-    <span class="fw-tier pixel">{tiers[fw.tier].label}</span>
+    <span class="fw-tier pixel">{fw.kindLabel ?? tiers[fw.tier].label}</span>
     <dl>
       <div><dt>Made by</dt><dd>{fw.by}</dd></div>
       <div><dt>Since</dt><dd>{fw.since}</dd></div>
@@ -57,6 +57,7 @@ const file = {jsx: 'Counter.jsx', vue: 'Component.vue', ts: 'component.ts', svel
         <span class="sr-only">{fw.renders.includes(mode) ? 'Supports' : 'Does not focus on'}</span> {mode}
       </span>)}
     </div>
+    <ul class="fw-render-key">{fw.renders.map(mode => <li><b class="pixel">{mode}</b> {renderHelp[mode]}</li>)}</ul>
   </div>
 </section>
 <section class="fw-fit" aria-label="When to use it">

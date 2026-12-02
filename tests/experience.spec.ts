@@ -29,6 +29,9 @@ test(`all ${chapters.length} chapters form a continuous presentation`, async({pa
     await expect(page.getByRole('heading',{level:1})).toHaveText(chapter.title);
     if(index<chapters.length-1)await page.locator('a[rel="next"]').click();
   }
+  await expect(page.locator('.refs')).toContainText('13,002 respondents');
+  await page.keyboard.press('PageUp');
+  await expect(page.getByRole('heading',{level:1})).toHaveText('Pick a stack');
   await page.getByRole('button',{name:'React app'}).click();
   await expect(page.getByRole('heading',{name:'Start with Next.js'})).toBeVisible();
   await page.getByRole('heading',{level:1}).click();
