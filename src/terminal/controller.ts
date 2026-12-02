@@ -1,5 +1,6 @@
 import {asset, home, chapters as projects, route} from '../chapters';
 import type {TerminalScene} from './scene';
+import {palettes} from './crt';
 
 type Command = 'left' | 'open' | 'right';
 const root = document.querySelector<HTMLElement>('[data-archive]');
@@ -45,7 +46,33 @@ function mount(root: HTMLElement) {
     root.toggleAttribute('data-orbiting', moving);
     orbit.innerHTML=moving?'↺ <span>Reset view</span>':'↻ <span>Orbit PC</span>';
   }
+  // Loader: the counter eases toward real progress, then the page is revealed.
+  const loader=document.querySelector<HTMLElement>('[data-loader]');
+  const counter=loader?.querySelector<HTMLElement>('[data-loader-count]');
+  let loadTarget=0, loadShown=0, loaderDone=!loader, counting=false;
+  function setProgress(fraction:number){
+    loadTarget=Math.max(loadTarget,Math.min(fraction,1));
+    if(!counting&&!loaderDone){counting=true;requestAnimationFrame(countUp);}
+  }
+  function countUp(){
+    if(loaderDone){counting=false;return;}
+    const goal=loadTarget*100;
+    loadShown=Math.min(goal,loadShown+Math.max((goal-loadShown)*.14,loadTarget>=1?2.4:.25));
+    if(counter)counter.textContent=String(Math.floor(loadShown));
+    if(loadTarget>=1&&loadShown>=100){counting=false;window.setTimeout(reveal,160);return;}
+    requestAnimationFrame(countUp);
+  }
+  function reveal(){
+    if(loaderDone)return;
+    loaderDone=true;
+    if(counter)counter.textContent='100';
+    root.dataset.reveal='';
+    loader!.dataset.done='';
+    window.setTimeout(()=>{loader!.hidden=true;},600);
+  }
+  window.setTimeout(()=>setProgress(1),9000);
   function stopScene(){
+    setProgress(1);
     sceneRequest++;
     scene?.dispose();
     scene=undefined;
@@ -57,10 +84,12 @@ function mount(root: HTMLElement) {
     const token=++sceneRequest;
     if(reduced()) return;
     root.dataset.mode='loading';
+    setProgress(.04);
     try{
       const {createScene}=await import('./scene');
       if(token!==sceneRequest||reduced())return;
-      const ready=await createScene(viewport,overlay,projects[shown],setOrbit,stopScene);
+      setProgress(.1);
+      const ready=await createScene(viewport,overlay,projects[shown],setOrbit,stopScene,setProgress);
       if(token!==sceneRequest||reduced()){ready.dispose();return;}
       scene=ready;
       scene.select(projects[shown]);
@@ -75,7 +104,7 @@ function mount(root: HTMLElement) {
     motion.setAttribute('aria-pressed',String(reduced()));
     motion.textContent=reduced()?'Resume motion':'Pause motion';
     motion.disabled=mediaMotion.matches;
-    if(reduced())stopScene();
+    if(reduced()){stopScene();reveal();}
     else if(!scene)void startScene();
   }
   function command(action:Command){
@@ -88,6 +117,23 @@ function mount(root: HTMLElement) {
       const project=projects[requested];
       if(reduced()){location.assign(route(project));return;}
       scene?.press('open');
+      const live=scene;
+      if(live){
+        // Odama-style handoff: chrome fades, the stage grows to cover the viewport while
+        // the camera dives into the CRT, the screen glitches, then the lesson loads.
+        const rect=stage.getBoundingClientRect();
+        const cover=Math.max(innerWidth/rect.width,innerHeight/rect.height)*1.08;
+        root.style.setProperty('--cover',cover.toFixed(3));
+        root.style.setProperty('--entry-bg',palettes[project.slug].bg);
+        window.setTimeout(async()=>{
+          root.dataset.diving='';
+          await Promise.race([live.enter(),new Promise(resolve=>setTimeout(resolve,1300))]);
+          root.dataset.opening='';
+          try{sessionStorage.setItem('index-works-arrival',JSON.stringify({slug:project.slug,time:Date.now()}));}catch{}
+          window.setTimeout(()=>location.assign(route(project)),120);
+        },85);
+        return;
+      }
       entry.src=asset(project,'crt');
       window.setTimeout(()=>{
         root.dataset.opening='';
@@ -127,6 +173,7 @@ function mount(root: HTMLElement) {
     if(!event.persisted) return;
     opening=false;
     delete root.dataset.opening;
+    delete root.dataset.diving;
     requested=fromUrl();
     show(requested);
     applyMotion();

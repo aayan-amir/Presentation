@@ -1,16 +1,19 @@
 import {
-  ACESFilmicToneMapping, AmbientLight, Box3, Color, DirectionalLight, Group, MathUtils,
+  ACESFilmicToneMapping, AmbientLight, Box3, CanvasTexture, Color, DirectionalLight, Group, MathUtils,
   Mesh, MeshBasicMaterial, Object3D, PerspectiveCamera, PMREMGenerator,
   Raycaster, Scene, SRGBColorSpace, Texture, TextureLoader, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {asset, chapters as projects, type Chapter as Project} from '../chapters';
+import {drawGlitch, drawProgram, palettes} from './crt';
 
 type Key = 'left' | 'open' | 'right';
 export interface TerminalScene {
   select(project: Project): void;
   press(key: Key): void;
+  /** Dive the camera into the CRT; resolves when the screen fills the canvas. */
+  enter(): Promise<void>;
   orbit(): void;
   reset(): void;
   dispose(): void;
@@ -29,10 +32,14 @@ export async function createScene(
   initial: Project,
   onOrbit: (moving:boolean)=>void,
   onLost: ()=>void,
+  onProgress: (fraction:number)=>void = ()=>{},
 ): Promise<TerminalScene> {
   const canvas = document.createElement('canvas');
   const gl = canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'default'});
   if (!gl) throw new Error('WebGL 2 unavailable');
+  const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
+  const software = /swiftshader|llvmpipe|software/i.test(String(debugInfo ? gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) : ''));
+  let lastDraw = 0;
   const renderer = new WebGLRenderer({canvas,context:gl,alpha:true,antialias:true});
   const events = new AbortController();
   const signal = events.signal;
@@ -42,6 +49,7 @@ export async function createScene(
   let visible: IntersectionObserver | undefined;
   let model: Group | undefined;
   const textures = new Map<string,Texture>();
+  const extras: Texture[] = [];
   const previousMaterials = new Set<import('three').Material>();
   const scene = new Scene();
   const dispose = () => {
@@ -59,6 +67,7 @@ export async function createScene(
     });
     previousMaterials.forEach(material=>material.dispose());
     textures.forEach(texture=>texture.dispose());
+    extras.forEach(texture=>texture.dispose());
     environment?.dispose();
     renderer.dispose();
     canvas.remove();
@@ -76,7 +85,12 @@ export async function createScene(
     fill.position.set(4,4,-3);
     scene.add(fill);
 
-    const gltf=await new GLTFLoader().loadAsync('/works/terminal.glb');
+    // Progress budget: model bytes 10→80%, shader compile 80→100%.
+    const gltf=await new GLTFLoader().loadAsync('/works/terminal.glb',event=>{
+      const total=event.total||1312236;
+      onProgress(.1+.7*Math.min(event.loaded/total,1));
+    });
+    onProgress(.8);
     model=gltf.scene;
     scene.add(model);
     const screen=model.getObjectByName('CRT_Display');
@@ -93,12 +107,52 @@ export async function createScene(
     }
     const textureLoader=new TextureLoader();
     let wanted=initial.slug;
+    // The CRT is a live 2D canvas: chapter artwork + a scrolling ticker + scanlines.
+    const crt=document.createElement('canvas');
+    crt.width=768;crt.height=576;
+    const ink=crt.getContext('2d')!;
+    const screenTexture=new CanvasTexture(crt);
+    screenTexture.flipY=false;
+    screenTexture.colorSpace=SRGBColorSpace;
+    screenTexture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+    monitor.map=screenTexture;
+    extras.push(screenTexture);
+    const scan=document.createElement('canvas');
+    scan.width=crt.width;scan.height=crt.height;
+    {const s=scan.getContext('2d')!;s.fillStyle='rgba(0,0,0,.16)';for(let y=0;y<scan.height;y+=4)s.fillRect(0,y,scan.width,2);}
+    const tickerHeight=56, tickerTop=crt.height-tickerHeight;
+    let current:Project=initial, programAt=performance.now(), glitchAt=-Infinity, glitchSeed=1;
+    let tickerText='', tickerWidth=1, tickerColor='#ff7021', tickerAt=performance.now();
+    const pad=(n:number)=>String(n).padStart(2,'0');
+    const setTicker=(project:Project)=>{
+      tickerText=`  ${pad(project.index+1)}/${pad(projects.length)}  ·  ${project.screen}  ·  ${project.discipline.toUpperCase()}  ·  PRESS ENTER  ·`;
+      ink.font='28px "Geist Pixel", ui-monospace, monospace';
+      tickerWidth=Math.max(1,ink.measureText(tickerText).width);
+      tickerAt=performance.now();
+    };
+    const drawScreen=(now:number)=>{
+      drawProgram(ink,current,projects.length,Math.max(0,now-programAt)/1000,crt.width,tickerTop);
+      ink.fillStyle='#05080b';
+      ink.fillRect(0,tickerTop,crt.width,tickerHeight);
+      ink.font='28px "Geist Pixel", ui-monospace, monospace';
+      ink.textBaseline='middle';
+      ink.fillStyle=tickerColor;
+      const offset=((now-tickerAt)*.06)%tickerWidth;
+      for(let x=-offset;x<crt.width;x+=tickerWidth) ink.fillText(tickerText,x,tickerTop+tickerHeight/2+1);
+      drawGlitch(ink,(now-glitchAt)/340,crt.width,crt.height,glitchSeed+Math.floor((now-glitchAt)/50));
+      ink.drawImage(scan,0,0);
+      const flicker=.035+.02*Math.sin(now*.011);
+      ink.fillStyle=`rgba(255,255,255,${flicker})`;
+      ink.fillRect(0,(now*.12)%(crt.height+120)-120,crt.width,120);
+      screenTexture.needsUpdate=true;
+    };
     const applyScreen=(project:Project)=>{
-      const texture=textures.get(project.slug);
-      if(texture){
-        monitor.map=texture;
-        monitor.needsUpdate=true;
-      }
+      const now=performance.now();
+      if(project.slug!==current.slug){glitchAt=now;glitchSeed=1+Math.floor(Math.random()*1e6);programAt=now+200;}
+      current=project;
+      tickerColor=palettes[project.slug].accent;
+      setTicker(project);
+      drawScreen(now);
     };
     const loadTexture=async(project:Project)=>{
       const texture=await textureLoader.loadAsync(asset(project,'crt'));
@@ -136,8 +190,41 @@ export async function createScene(
     const pointer=new Vector2();
     const announce=(value:boolean)=>{if(moving!==value){moving=value;onOrbit(value);}};
 
+    // Cursor tilt: the camera leans toward the pointer, damped so it glides.
+    let tiltX=0, tiltY=0, aimX=0, aimY=0;
+    window.addEventListener('pointermove',event=>{
+      if(event.pointerType==='touch') return;
+      aimX=event.clientX/window.innerWidth*2-1;
+      aimY=event.clientY/window.innerHeight*2-1;
+    },{signal});
+    document.documentElement.addEventListener('pointerleave',()=>{aimX=0;aimY=0;},{signal});
+    const restY=model.position.y;
+    // Enter: the camera dives into the CRT until the screen fills the canvas.
+    const DIVE=720;
+    let diveAt=-1, glitched=false, diveDone:(()=>void)|undefined;
+    const diveFrom=new Vector3(), diveTo=new Vector3(), lookFrom=new Vector3(), lookTo=new Vector3(), look=new Vector3();
+    const easeInOut=(t:number)=>t<.5?8*t*t*t*t:1-Math.pow(-2*t+2,4)/2;
+    function startDive(){
+      orbitAt=-1;
+      if(activePointer!==undefined && canvas.hasPointerCapture(activePointer)) canvas.releasePointerCapture(activePointer);
+      activePointer=undefined;
+      model!.updateMatrixWorld(true);
+      const box=new Box3().setFromObject(screen as Mesh);
+      box.getCenter(lookTo);
+      const size=new Vector3(); box.getSize(size);
+      const fit=(size.y/2)/Math.tan(MathUtils.degToRad(camera.fov/2))*.86;
+      diveTo.set(lookTo.x,lookTo.y,box.max.z+fit);
+      diveFrom.copy(camera.position);
+      lookFrom.copy(viewTarget);
+      diveAt=performance.now();
+      glitched=false;
+      resume();
+      return new Promise<void>(resolve=>{diveDone=resolve;});
+    }
     function placeCamera() {
-      camera.position.set(Math.sin(yaw)*DISTANCE,HEIGHT+lift,Math.cos(yaw)*DISTANCE);
+      const tiltYaw=orbitAt>=0||activePointer!==undefined?0:tiltX*.28;
+      const tiltLift=orbitAt>=0||activePointer!==undefined?0:tiltY*.55;
+      camera.position.set(Math.sin(yaw+tiltYaw)*DISTANCE,HEIGHT+lift+tiltLift,Math.cos(yaw+tiltYaw)*DISTANCE);
       camera.lookAt(viewTarget);
       camera.updateMatrixWorld();
     }
@@ -164,7 +251,22 @@ export async function createScene(
         lift=MathUtils.damp(lift,targetLift,13,delta);
         if(activePointer===undefined && Math.abs(yaw-FRONT)<.055 && Math.abs(lift)<.07) announce(false);
       }
-      placeCamera();
+      tiltX=MathUtils.damp(tiltX,aimX,3.2,delta);
+      tiltY=MathUtils.damp(tiltY,aimY,3.2,delta);
+      // Idle life: a slow breathing bob and sway so the object never freezes.
+      const t=now/1000;
+      model!.position.y=restY+Math.sin(t*Math.PI*2/6)*.018;
+      model!.rotation.y=Math.sin(t*Math.PI*2/11)*.022;
+      if(diveAt>=0){
+        const p=Math.min((now-diveAt)/DIVE,1), e=easeInOut(p);
+        camera.position.lerpVectors(diveFrom,diveTo,e);
+        look.lerpVectors(lookFrom,lookTo,e);
+        camera.lookAt(look);
+        camera.updateMatrixWorld();
+        if(p>.55 && !glitched){glitched=true;glitchAt=now;glitchSeed=7+Math.floor(Math.random()*1e6);}
+        if(p===1 && diveDone){const done=diveDone;diveDone=undefined;done();}
+      } else placeCamera();
+      drawScreen(now);
       feet.forEach((point,index)=>{
         projected.copy(point).project(camera);
         machine.style.setProperty(`--foot${index}`,`${(projected.x*.5+.5)*100}% ${(-projected.y*.5+.5)*100}%`);
@@ -183,10 +285,16 @@ export async function createScene(
     }
     function loop(now:number) {
       if(disposed || document.hidden || !inView) {frame=0;return;}
+      // Full frame rate while something is moving; ~30fps when idle, ~15fps on software GPUs.
+      const busy=orbitAt>=0 || diveAt>=0 || activePointer!==undefined || now-lightAt<650 ||
+        [...pivots.values()].some(part=>now-part.time<170);
+      const gap=software?66:busy?0:32;
+      if(now-lastDraw<gap){frame=requestAnimationFrame(loop);return;}
+      lastDraw=now;
       update(now);
-      const keyInMotion=[...pivots.values()].some(part=>now-part.time<170);
-      frame=orbitAt>=0 || keyInMotion || now-lightAt<650 || Math.abs(yaw-targetYaw)>.001 ||
-        Math.abs(lift-targetLift)>.001 ? requestAnimationFrame(loop) : 0;
+      // Always alive while visible; pauses when hidden/offscreen, and the controller
+      // tears the scene down entirely for reduced motion.
+      frame=requestAnimationFrame(loop);
     }
     function resume(){
       if(!frame && inView && !document.hidden && !disposed){last=performance.now();frame=requestAnimationFrame(loop);}
@@ -204,7 +312,7 @@ export async function createScene(
     canvas.addEventListener('webglcontextlost', (event)=>{event.preventDefault();onLost();},{signal});
     let lastX=0,lastY=0;
     canvas.addEventListener('pointerdown', event=>{
-      if(event.button!==0 || activePointer!==undefined || !model) return;
+      if(event.button!==0 || activePointer!==undefined || !model || diveAt>=0) return;
       const rect=canvas.getBoundingClientRect();
       pointer.set((event.clientX-rect.left)/rect.width*2-1,-(event.clientY-rect.top)/rect.height*2+1);
       raycast.setFromCamera(pointer,camera);
@@ -229,6 +337,7 @@ export async function createScene(
     }
     layout();
     await renderer.compileAsync(scene,camera);
+    onProgress(1);
     host.append(canvas);
     update(performance.now());
     resize=new ResizeObserver(()=>{layout();if(!frame && inView) update(performance.now());});
@@ -236,9 +345,9 @@ export async function createScene(
     visible=new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;resume();});
     visible.observe(host);
     document.addEventListener('visibilitychange',()=>{if(document.hidden) reset();else resume();},{signal});
-    for (const project of projects) if(project.slug!==initial.slug) void loadTexture(project).catch(()=>{});
     resume();
     return {
+      enter:startDive,
       select(project){
         wanted=project.slug;
         applyScreen(project);

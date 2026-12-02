@@ -23,14 +23,14 @@ const kind=slug in stages ? stages[slug as keyof typeof stages] : undefined;
 <Layout title={`${chapter.title} — Modern Web Dev Frameworks`} description={claims[slug]}>
   <main class:list={['lesson',slug]} data-lesson={String(index)} data-slug={slug} data-prev={earlier&&route(earlier)} data-next={later&&route(later)}>
     <header class="lesson-head">
-      <a href={home(chapter)}>← Terminal</a>
-      <span class="mono chapter-number">{String(index+1).padStart(2,'0')} / {String(chapters.length).padStart(2,'0')}</span>
-      <details class="jump-menu mono"><summary>Frameworks</summary><nav aria-label="Frameworks">{frameworkLinks.map(([name,href])=><a href={href}>{name}</a>)}</nav></details>
+      <a class="chip" href={home(chapter)}>← Terminal</a>
+      <span class="pixel chapter-number">{String(index+1).padStart(2,'0')} / {String(chapters.length).padStart(2,'0')}</span>
+      <details class="jump-menu menu"><summary class="chip">Frameworks</summary><nav aria-label="Frameworks">{frameworkLinks.map(([name,href])=><a href={href}>{name}</a>)}</nav></details>
     </header>
     <div class="lesson-body">
       <section class="lead">
         <p class="mono eyebrow">{chapter.discipline}</p>
-        <h1>{chapter.title}</h1>
+        <h1 class="pixel">{chapter.title}</h1>
         <p class="claim">{claims[slug]}</p>
       </section>
       {kind && <FrameworkAtlas kind={kind} />}
@@ -69,9 +69,9 @@ const kind=slug in stages ? stages[slug as keyof typeof stages] : undefined;
         {notes.sources.length>0&&<ul>{notes.sources.map(([title,link])=><li><a href={link}>{title}</a></li>)}</ul>}
       </details>
     </div>
-    <footer class="chapter-nav mono" aria-label="Chapter navigation">
-      {earlier?<a href={route(earlier)} rel="prev">← Previous</a>:<a href={home(chapter)}>← Terminal</a>}
-      {later?<a href={route(later)} rel="next">Next chapter →</a>:<a href={home(chapter)}>Back to terminal ↵</a>}
+    <footer class="chapter-nav" aria-label="Chapter navigation">
+      {earlier?<a class="chip chip--ghost" href={route(earlier)} rel="prev">← Previous</a>:<a class="chip chip--ghost" href={home(chapter)}>← Terminal</a>}
+      {later?<a class="chip chip--accent" href={route(later)} rel="next">Next chapter →</a>:<a class="chip chip--accent" href={home(chapter)}>Back to terminal ↵</a>}
     </footer>
   </main>
   <script>import '../../terminal/lesson';</script>

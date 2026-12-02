@@ -5,18 +5,27 @@ import '../styles/home.css';
 const first = projects[0];
 ---
 <Layout title="Modern Web Dev Frameworks" description="An interactive guide to modern web frameworks and languages.">
+  <script is:inline>document.documentElement.classList.add('js');setTimeout(function(){var a=document.querySelector('[data-archive]'),l=document.querySelector('[data-loader]');if(a&&!a.hasAttribute('data-reveal')){a.setAttribute('data-reveal','');if(l)l.hidden=true;}},10000);</script>
+  <div class="loader" data-loader aria-hidden="true">
+    <span class="chip loader-brand"><span class="signature-dot"></span>Modern Web Dev Frameworks</span>
+    <span class="loader-status pixel">Booting terminal</span>
+    <span class="chip loader-count pixel" data-loader-count>0</span>
+  </div>
   <main class="archive" data-archive data-atmosphere={first.atmosphere}>
     <div class="studio" aria-hidden="true">
       <div class="room room--cool"></div><div class="room room--warm"></div>
-      <div class="refractions refractions--cool"><i></i><i></i><i></i></div>
-      <div class="refractions refractions--warm"><i></i><i></i><i></i></div>
       <div class="shadow"></div>
     </div>
     <header class="mast">
-      <a class="signature" href="/">Modern Web Dev Frameworks<span></span></a>
-      <details class="framework-menu mono"><summary>Frameworks</summary><nav aria-label="Frameworks">
-        {frameworkLinks.map(([name,href])=><a href={href}>{name}</a>)}
-      </nav></details>
+      <a class="signature chip" href="/"><span class="signature-dot" aria-hidden="true"></span>Modern Web Dev Frameworks</a>
+      <details class="chapter-index menu">
+        <summary class="chip chip--round">All chapters</summary>
+        <nav aria-label="Chapters">{projects.map(project => <a href={route(project)}><span>{String(project.index+1).padStart(2,'0')}</span>{project.title}</a>)}</nav>
+      </details>
+      <details class="framework-menu menu">
+        <summary class="chip">Frameworks</summary>
+        <nav aria-label="Frameworks">{frameworkLinks.map(([name,href])=><a href={href}>{name}</a>)}</nav>
+      </details>
     </header>
     <section class="stage" aria-label="Archive terminal" tabindex="0">
       <div class="machine">
@@ -30,26 +39,26 @@ const first = projects[0];
       </div>
     </section>
     <div class="catalogue" aria-live="polite" aria-atomic="true">
-      <p class="discipline mono" data-discipline>{first.discipline}</p>
-      <h1 data-title>{first.title}</h1>
-      <p class="count mono" data-count>01 / 08</p>
+      <p class="edge edge--left pixel" data-discipline>{first.discipline}</p>
+      <p class="edge edge--right pixel" data-count>01 / 08</p>
+      <div class="headline">
+        <h1 class="pixel" data-title>{first.title}</h1>
+        <p class="lesson-question">What would you build with each one?</p>
+      </div>
     </div>
-    <p class="lesson-question">What would you build with each one?</p>
-    <footer class="controls mono">
-      <details class="chapter-index mono"><summary>All chapters</summary><nav aria-label="Chapters">{projects.map(project => <a href={route(project)}>{String(project.index+1).padStart(2,'0')} · {project.title}</a>)}</nav></details>
-      <nav aria-label="Start lesson" class="project-links"><a href={route(first)}>Start chapter 01 →</a></nav>
+    <footer class="controls">
+      <nav aria-label="Start lesson" class="project-links"><a class="chip chip--accent" href={route(first)}>Start chapter 01 →</a></nav>
       <div class="actions" hidden>
+        <button class="motion chip chip--ghost" data-motion aria-pressed="false">Pause motion</button>
+        <button class="orbit chip chip--ghost" data-orbit disabled>↻ <span>Orbit PC</span></button>
         <nav class="keyboard" aria-label="Terminal actions">
-          <button data-command="left" aria-label="Previous chapter">←</button>
-          <button data-command="right" aria-label="Next chapter">→</button>
-          <a data-command="open" href={route(first)} aria-label="Open chapter">↵ <span>Open chapter</span></a>
+          <button class="chip" data-command="left" aria-label="Previous chapter">←</button>
+          <a class="chip chip--accent open" data-command="open" href={route(first)} aria-label="Open chapter">↵ <span>Open chapter</span></a>
+          <button class="chip" data-command="right" aria-label="Next chapter">→</button>
         </nav>
-        <button class="orbit" data-orbit disabled>↻ <span>Orbit PC</span></button>
-        <button class="motion" data-motion aria-pressed="false">Pause motion</button>
       </div>
     </footer>
     <div class="entry" aria-hidden="true"><img alt="" /></div>
   </main>
   <script>import '../terminal/controller';</script>
 </Layout>
-

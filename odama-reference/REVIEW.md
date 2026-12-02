@@ -2,6 +2,8 @@
 
 Source: https://www.odama.io/
 
+See the [full experience audit](AUDIT.md) for the November 29, 2026 browser walkthrough, motion breakdown, and comparison with the presentation. The notes below record the earlier capture.
+
 ## Observations
 
 - The desktop stage centers the machine on a pale field. A small masthead and mode switch sit at the top, and the headline lives near the lower edge. The machine remains the visual focus.

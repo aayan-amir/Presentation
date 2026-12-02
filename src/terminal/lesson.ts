@@ -10,12 +10,27 @@ function mount(page:HTMLElement){
     const destination=event.key.toLowerCase()==='n'?page.dataset.next:event.key.toLowerCase()==='p'?page.dataset.prev:undefined;
     if(destination){event.preventDefault();location.assign(destination);}
   });
+  let motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
   try{
     const arrival=JSON.parse(sessionStorage.getItem('index-works-arrival')||'null');
     sessionStorage.removeItem('index-works-arrival');
-    const motion=localStorage.getItem('index-works-motion')!=='pause'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+    motion=motion&&localStorage.getItem('index-works-motion')!=='pause';
     if(motion&&arrival?.slug===page.dataset.slug&&Date.now()-arrival.time<4500)page.dataset.arrival='';
   }catch{}
+  // Stream the headline in word by word (textContent stays identical).
+  const heading=page.querySelector<HTMLElement>('.lead h1');
+  if(motion&&heading){
+    const words=(heading.textContent||'').trim().split(/\s+/);
+    heading.replaceChildren(...words.flatMap((word,i)=>{
+      const span=document.createElement('span');
+      span.className='word';
+      span.style.setProperty('--i',String(i));
+      span.textContent=word;
+      return i<words.length-1?[span,document.createTextNode(' ')]:[span];
+    }));
+    page.style.setProperty('--words',String(words.length));
+    page.dataset.stream='';
+  }
   for (const exhibit of page.querySelectorAll<HTMLElement>('[data-switch]')) {
     const controls = [...exhibit.querySelectorAll<HTMLButtonElement>('[data-switch-button]')];
     const copy = exhibit.querySelectorAll<HTMLElement>('[data-copy]');
