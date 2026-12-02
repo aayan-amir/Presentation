@@ -399,7 +399,7 @@ export const Route = createFileRoute('/missions')({
     slug: 'remix-3', file: 'app/routes.ts', name: 'Remix 3', tier: 'upcoming', builtOn: 'Its own (forked from Preact)', color: '#8ab4ff', ink: '#071733',
     tagline: 'Back to web standards',
     bigIdea: 'A fresh full-stack framework built directly on Request, Response and HTML, with no React underneath.',
-    by: 'Shopify (Remix team)', since: '2026', status: 'Remix 3.0 stable (Oct 1, 2026) · 3.2 latest',
+    by: 'Shopify (Remix team)', since: '2026', status: 'Remix 3.0 released October 2026',
     reactivity: 'Its own lightweight component model',
     renders: ['SSR', 'Streaming'],
     codeLang: 'ts', codeNote: 'A simplified sketch, not the exact final API. The idea is that a route is a function from a web Request to a Response.',

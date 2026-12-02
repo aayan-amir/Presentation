@@ -2,7 +2,7 @@
 // straight from the live terminal, so the poster always matches the animated CRT.
 //
 // Usage: build, start `npx astro preview --port 4322`, then
-//   node art/capture_posters.mjs [baseUrl]
+//   node art/capture_posters.mjs [baseUrl] [slug ...]   (no slugs = every chapter)
 import fs from 'node:fs';
 import path from 'node:path';
 import {chromium} from '@playwright/test';
@@ -13,7 +13,9 @@ const browser = await chromium.launch({args: ['--use-angle=swiftshader', '--enab
 const page = await browser.newPage({viewport: {width: 1400, height: 834}, deviceScaleFactor: 1});
 
 const html = await (await fetch(`${base}/`)).text();
-const slugs = [...new Set([...html.matchAll(/href="\/chapters\/([a-z0-9-]+)\/"/g)].map(match => match[1]))];
+const all = [...new Set([...html.matchAll(/href="\/chapters\/([a-z0-9-]+)\/"/g)].map(match => match[1]))];
+const wanted = process.argv.slice(3);
+const slugs = wanted.length ? all.filter(slug => wanted.includes(slug)) : all;
 console.log(`Capturing ${slugs.length} posters from ${base}`);
 
 for (const slug of slugs) {

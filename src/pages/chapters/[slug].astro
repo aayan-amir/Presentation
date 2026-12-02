@@ -41,11 +41,7 @@ const builtOnHref = framework?.builtOn && uiSlugs[framework.builtOn] ? `/chapter
       {chapter.kind==='survey' && <Survey />}
       {chapter.kind==='choose' && <FrameworkAtlas kind="choose" />}
       {chapter.kind==='refs' && <References />}
-      <details class="presenter">
-        <summary class="mono">Presenter notes · about {chapter.seconds}s</summary>
-        {notes.script.map(line=><p>{line}</p>)}
-        {notes.sources.length>0&&<ul>{notes.sources.map(([title,link])=><li><a href={link}>{title}</a></li>)}</ul>}
-      </details>
+      <p class="notes-hint pixel">Speaker notes: press <kbd>S</kbd> to open them in a separate window · <a href={`/notes/#${slug}`}>notes page</a></p>
     </div>
     <footer class="chapter-nav" aria-label="Chapter navigation">
       {earlier?<a class="chip chip--ghost" href={route(earlier)} rel="prev">← {earlier.title}</a>:<a class="chip chip--ghost" href={home(chapter)} data-return>← Terminal</a>}

@@ -56,3 +56,5 @@
 [data-stream] .claim{animation:rise-in .5s var(--ease-out-expo) both;animation-delay:calc(160ms + var(--words) * 70ms)}
 [data-stream] .experiment{animation:rise-in .7s var(--ease-out-expo) both;animation-delay:calc(260ms + var(--words) * 70ms)}
 [data-stream] .lesson-head,[data-stream] .chapter-nav{animation:rise-in .5s var(--ease-out-expo) both}
+.notes-hint{margin-top:24px;font-size:12px;color:var(--color-muted)}
+.notes-hint kbd{font:inherit;padding:1px 6px;border-radius:4px;background:var(--color-surface-2);color:var(--color-ink)}
