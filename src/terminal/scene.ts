@@ -14,6 +14,8 @@ export interface TerminalScene {
   press(key: Key): void;
   /** Dive the camera into the CRT; resolves when the screen fills the canvas. */
   enter(): Promise<void>;
+  /** Scroll story progress 0–1: turn to face the viewer, then push into the CRT. */
+  setScroll(progress:number, fill:number): void;
   orbit(): void;
   reset(): void;
   dispose(): void;
@@ -204,28 +206,47 @@ export async function createScene(
     let diveAt=-1, glitched=false, diveDone:(()=>void)|undefined;
     const diveFrom=new Vector3(), diveTo=new Vector3(), lookFrom=new Vector3(), lookTo=new Vector3(), look=new Vector3();
     const easeInOut=(t:number)=>t<.5?8*t*t*t*t:1-Math.pow(-2*t+2,4)/2;
+    // Where the camera sits when the CRT exactly fills the canvas.
+    const screenBox=new Box3(), screenSize=new Vector3();
+    function screenTarget(position:Vector3, target:Vector3, fill=1/.86){
+      model!.updateMatrixWorld(true);
+      screenBox.setFromObject(screen as Mesh);
+      screenBox.getCenter(target);
+      screenBox.getSize(screenSize);
+      const fit=screenSize.y/(2*fill*Math.tan(MathUtils.degToRad(camera.fov/2)));
+      position.set(target.x,target.y,screenBox.max.z+fit);
+    }
     function startDive(){
       orbitAt=-1;
       if(activePointer!==undefined && canvas.hasPointerCapture(activePointer)) canvas.releasePointerCapture(activePointer);
       activePointer=undefined;
-      model!.updateMatrixWorld(true);
-      const box=new Box3().setFromObject(screen as Mesh);
-      box.getCenter(lookTo);
-      const size=new Vector3(); box.getSize(size);
-      const fit=(size.y/2)/Math.tan(MathUtils.degToRad(camera.fov/2))*.86;
-      diveTo.set(lookTo.x,lookTo.y,box.max.z+fit);
+      screenTarget(diveTo,lookTo);
       diveFrom.copy(camera.position);
-      lookFrom.copy(viewTarget);
+      lookFrom.copy(look);
       diveAt=performance.now();
       glitched=false;
       resume();
       return new Promise<void>(resolve=>{diveDone=resolve;});
     }
+    // Scroll pose: 6–40% turns the machine to face you, 40–100% pushes into the screen.
+    let scroll=0, scrollTarget=0, scrollFill=.5;
+    const scrollTo=new Vector3(), scrollLook=new Vector3();
+    look.copy(viewTarget);
     function placeCamera() {
-      const tiltYaw=orbitAt>=0||activePointer!==undefined?0:tiltX*.28;
-      const tiltLift=orbitAt>=0||activePointer!==undefined?0:tiltY*.55;
-      camera.position.set(Math.sin(yaw+tiltYaw)*DISTANCE,HEIGHT+lift+tiltLift,Math.cos(yaw+tiltYaw)*DISTANCE);
-      camera.lookAt(viewTarget);
+      const free=orbitAt<0&&activePointer===undefined;
+      const turn=MathUtils.smoothstep(scroll,.06,.4), dive=MathUtils.smoothstep(scroll,.4,1);
+      const lean=free?1-turn:0;
+      const y=MathUtils.lerp(yaw,0,turn)+tiltX*.28*lean;
+      const l=MathUtils.lerp(lift,-.9,turn)+tiltY*.55*lean;
+      camera.position.set(Math.sin(y)*DISTANCE,HEIGHT+l,Math.cos(y)*DISTANCE);
+      look.copy(viewTarget);
+      if(dive>0){
+        screenTarget(scrollTo,scrollLook,scrollFill);
+        const e=easeInOut(dive);
+        camera.position.lerp(scrollTo,e);
+        look.lerp(scrollLook,e);
+      }
+      camera.lookAt(look);
       camera.updateMatrixWorld();
     }
     function layout() {
@@ -251,6 +272,8 @@ export async function createScene(
         lift=MathUtils.damp(lift,targetLift,13,delta);
         if(activePointer===undefined && Math.abs(yaw-FRONT)<.055 && Math.abs(lift)<.07) announce(false);
       }
+      scroll=MathUtils.damp(scroll,scrollTarget,10,delta);
+      if(Math.abs(scroll-scrollTarget)<.0005) scroll=scrollTarget;
       tiltX=MathUtils.damp(tiltX,aimX,3.2,delta);
       tiltY=MathUtils.damp(tiltY,aimY,3.2,delta);
       // Idle life: a slow breathing bob and sway so the object never freezes.
@@ -286,7 +309,7 @@ export async function createScene(
     function loop(now:number) {
       if(disposed || document.hidden || !inView) {frame=0;return;}
       // Full frame rate while something is moving; ~30fps when idle, ~15fps on software GPUs.
-      const busy=orbitAt>=0 || diveAt>=0 || activePointer!==undefined || now-lightAt<650 ||
+      const busy=orbitAt>=0 || diveAt>=0 || scroll!==scrollTarget || activePointer!==undefined || now-lightAt<650 ||
         [...pivots.values()].some(part=>now-part.time<170);
       const gap=software?66:busy?0:32;
       if(now-lastDraw<gap){frame=requestAnimationFrame(loop);return;}
@@ -301,6 +324,7 @@ export async function createScene(
     }
     function reset(){
       orbitAt=-1;
+      diveAt=-1;diveDone=undefined;
       targetYaw=FRONT+Math.round((yaw-FRONT)/(2*Math.PI))*2*Math.PI;
       yaw-=targetYaw-FRONT;
       targetYaw=FRONT;
@@ -348,6 +372,7 @@ export async function createScene(
     resume();
     return {
       enter:startDive,
+      setScroll(progress,fill){scrollTarget=MathUtils.clamp(progress,0,1);scrollFill=fill;resume();},
       select(project){
         wanted=project.slug;
         applyScreen(project);

@@ -74,12 +74,49 @@ function mount(root: HTMLElement) {
   function stopScene(){
     setProgress(1);
     sceneRequest++;
+    stopScroll();
     scene?.dispose();
     scene=undefined;
     root.dataset.mode='poster';
     orbit.disabled=true;
     setOrbit(false);
   }
+  // Scroll story: Lenis smooths the wheel; progress drives the scene pose, chrome fade and stage zoom.
+  const track=document.querySelector<HTMLElement>('[data-track]');
+  let lenis:{destroy():void; scrollTo(target:number,options?:object):void}|undefined;
+  function onScroll(){
+    if(!track)return;
+    const max=track.offsetHeight-innerHeight;
+    const p=max>0?Math.min(Math.max(scrollY/max,0),1):0;
+    const dive=p<=.4?0:Math.min((p-.4)/.6,1);
+    const eased=dive*dive*(3-2*dive);
+    const cover=Math.max(innerWidth,innerHeight)/Math.max(stage.offsetWidth,1)*1.08;
+    root.style.setProperty('--p',p.toFixed(4));
+    root.style.setProperty('--dive',eased.toFixed(4));
+    root.style.setProperty('--cover',cover.toFixed(3));
+    root.toggleAttribute('data-scrolled',p>.08);
+    root.toggleAttribute('data-fullscreen',p>.97);
+    // End frame: the CRT fits the window (letterboxed by its own bezel) rather than overfilling it.
+    const canvasSize=Math.max(stage.offsetWidth,1)*cover;
+    scene?.setScroll(p,Math.min(innerHeight*.92,innerWidth*.96*.75)/canvasSize);
+  }
+  async function startScroll(){
+    if(lenis||!track)return;
+    const {default:Lenis}=await import('lenis');
+    if(!scene||lenis)return;
+    lenis=new Lenis({autoRaf:true,lerp:.09,wheelMultiplier:.9});
+    onScroll();
+  }
+  function stopScroll(){
+    lenis?.destroy();
+    lenis=undefined;
+    root.style.setProperty('--p','0');
+    root.style.setProperty('--dive','0');
+    root.removeAttribute('data-scrolled');
+    root.removeAttribute('data-fullscreen');
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',onScroll);
   async function startScene(){
     const token=++sceneRequest;
     if(reduced()) return;
@@ -95,6 +132,7 @@ function mount(root: HTMLElement) {
       scene.select(projects[shown]);
       root.dataset.mode='three';
       orbit.disabled=false;
+      void startScroll();
     }catch{
       if(token===sceneRequest)stopScene();
     }
@@ -121,8 +159,7 @@ function mount(root: HTMLElement) {
       if(live){
         // Odama-style handoff: chrome fades, the stage grows to cover the viewport while
         // the camera dives into the CRT, the screen glitches, then the lesson loads.
-        const rect=stage.getBoundingClientRect();
-        const cover=Math.max(innerWidth/rect.width,innerHeight/rect.height)*1.08;
+        const cover=Math.max(innerWidth,innerHeight)/Math.max(stage.offsetWidth,1)*1.08;
         root.style.setProperty('--cover',cover.toFixed(3));
         root.style.setProperty('--entry-bg',palettes[project.slug].bg);
         window.setTimeout(async()=>{
@@ -174,6 +211,8 @@ function mount(root: HTMLElement) {
     opening=false;
     delete root.dataset.opening;
     delete root.dataset.diving;
+    scene?.reset();
+    onScroll();
     requested=fromUrl();
     show(requested);
     applyMotion();

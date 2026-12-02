@@ -11,6 +11,7 @@ const first = projects[0];
     <span class="loader-status pixel">Booting terminal</span>
     <span class="chip loader-count pixel" data-loader-count>0</span>
   </div>
+  <div class="scroll-track" data-track>
   <main class="archive" data-archive data-atmosphere={first.atmosphere}>
     <div class="studio" aria-hidden="true">
       <div class="room room--cool"></div><div class="room room--warm"></div>
@@ -58,7 +59,10 @@ const first = projects[0];
         </nav>
       </div>
     </footer>
+    <p class="scroll-cue pixel" aria-hidden="true">Scroll to zoom in ↓</p>
+    <p class="screen-hint chip" aria-hidden="true">↵ Open chapter · ← → switch · ↑ scroll back</p>
     <div class="entry" aria-hidden="true"><img alt="" /></div>
   </main>
+  </div>
   <script>import '../terminal/controller';</script>
 </Layout>

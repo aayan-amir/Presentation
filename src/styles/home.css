@@ -1,5 +1,9 @@
 /* Home: one pale field, the machine in the middle, small chrome at the edges */
-.archive{--cool:1;--warm:0;--gutter:clamp(12px,1.6vw,24px);position:relative;isolation:isolate;height:100svh;min-height:560px;overflow:hidden;
+/* Scroll story: with the live scene, the page gets 4+ screens of scroll; the stage stays pinned
+   while scrolling turns the machine to face you and then pushes the camera into the CRT. */
+.scroll-track:has(.archive[data-mode=three]:not([data-reduced])){height:440svh}
+.archive{--p:0;--dive:0;--cover:1.8;--fade:max(0, 1 - var(--p) * 9);--cue:max(0, 1 - var(--p) * 30);
+  --cool:1;--warm:0;--gutter:clamp(12px,1.6vw,24px);position:sticky;top:0;isolation:isolate;height:100svh;min-height:560px;overflow:hidden;
   background:linear-gradient(180deg,#fbfaf8 0%,var(--color-surface) 38%,#e9e7e2 100%)}
 .archive[data-atmosphere=warm]{--cool:0;--warm:1}
 
@@ -35,7 +39,7 @@
 .chapter-index nav{--menu-x:-50%}
 
 /* The machine */
-.stage{position:absolute;left:50%;top:var(--stage-y,48%);transform:translate(-50%,-50%);width:min(var(--stage-size,96svh),96vw);aspect-ratio:1;outline-offset:-5px}
+.stage{position:absolute;left:50%;top:var(--stage-y,48%);transform:translate(-50%,-50%) scale(calc(1 + (var(--cover) - 1) * var(--dive)));width:min(var(--stage-size,96svh),96vw);aspect-ratio:1;outline-offset:-5px}
 .stage:focus:not(:focus-visible),.stage:focus-visible{outline:none}
 .archive:has(.stage:focus-visible) .keyboard{outline:2px solid var(--color-accent);outline-offset:4px;border-radius:12px}
 .machine,.viewport,.poster,.keys{position:absolute;inset:0;width:100%;height:100%}
@@ -107,8 +111,8 @@
 .archive[data-diving] :is(.mast,.catalogue,.controls){opacity:0;pointer-events:none}
 .archive[data-diving] .mast{translate:0 -8px}
 .archive[data-diving] .controls{translate:0 8px}
-.stage{transition:transform .72s cubic-bezier(.7,0,.2,1)}
-.archive[data-diving] .stage{transform:translate(-50%,-50%) scale(var(--cover,1.8))}
+.archive[data-diving] .stage{transition:transform .72s cubic-bezier(.7,0,.2,1)}
+.archive[data-diving] .stage{transform:translate(-50%,-50%) scale(var(--cover))}
 .archive[data-diving] .studio{opacity:0;transition:opacity .4s var(--ease-in)}
 .archive[data-mode=three] .entry img{display:none}
 .archive[data-mode=three] .entry,.archive[data-mode=three][data-atmosphere=warm] .entry{clip-path:none;background:var(--entry-bg,#0b1116);transition:opacity .12s var(--ease-in)}
@@ -131,3 +135,17 @@
   .shadow{width:90vw}
   .entry img{width:100%}
 }
+
+/* Scroll-driven chrome: labels and headline leave in the first ~10% of scroll */
+.archive[data-reveal] :is(.mast,.catalogue){opacity:var(--fade)}
+.archive[data-reveal] .controls{opacity:max(0, 1 - var(--p) * 5)}
+.archive .studio{opacity:calc(1 - var(--dive))}
+.archive[data-reveal][data-scrolled] :is(.mast,.catalogue,.controls){pointer-events:none}
+.scroll-cue{position:absolute;left:50%;bottom:calc(var(--gutter) + 10px);translate:-50% 0;font-size:12px;color:var(--color-muted);opacity:0;pointer-events:none;z-index:2}
+.archive[data-reveal][data-mode=three]:not([data-reduced]) .scroll-cue{opacity:var(--cue);animation:cue-bob 1.6s var(--ease-out) infinite alternate}
+@keyframes cue-bob{to{translate:-50% 4px}}
+.screen-hint{position:fixed;left:50%;top:var(--gutter);translate:-50% -10px;opacity:0;z-index:3;pointer-events:none;background:#0a0a0acc;backdrop-filter:blur(8px);
+  transition:opacity var(--dur-exit) var(--ease-in),translate var(--dur-exit) var(--ease-in)}
+.archive[data-fullscreen]:not([data-diving]) .screen-hint{opacity:1;translate:-50% 0;transition:opacity var(--dur-base) var(--ease-out-expo),translate var(--dur-base) var(--ease-out-expo)}
+@media(max-width:760px){.scroll-cue{display:none}.screen-hint{font-size:11px;white-space:normal;width:max-content;max-width:92vw}}
+.archive[data-reveal][data-diving] :is(.mast,.catalogue,.controls){opacity:0}
