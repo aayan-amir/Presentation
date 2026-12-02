@@ -1,13 +1,13 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import {chapters as projects, frameworkLinks, asset, route} from '../chapters';
+import {chapters as projects, frameworkGroups, asset, route} from '../chapters';
 import '../styles/home.css';
 const first = projects[0];
 ---
-<Layout title="Modern Web Dev Frameworks" description="An interactive guide to modern web frameworks and languages.">
+<Layout title="Modern Web Frameworks" description="An interactive tour of the web frameworks people use today, and the ones to watch.">
   <script is:inline>document.documentElement.classList.add('js');setTimeout(function(){var a=document.querySelector('[data-archive]'),l=document.querySelector('[data-loader]');if(a&&!a.hasAttribute('data-reveal')){a.setAttribute('data-reveal','');if(l)l.hidden=true;}},10000);</script>
   <div class="loader" data-loader aria-hidden="true">
-    <span class="chip loader-brand"><span class="signature-dot"></span>Modern Web Dev Frameworks</span>
+    <span class="chip loader-brand"><span class="signature-dot"></span>Modern Web Frameworks</span>
     <span class="loader-status pixel">Booting terminal</span>
     <span class="chip loader-count pixel" data-loader-count>0</span>
   </div>
@@ -18,14 +18,14 @@ const first = projects[0];
       <div class="shadow"></div>
     </div>
     <header class="mast">
-      <a class="signature chip" href="/"><span class="signature-dot" aria-hidden="true"></span>Modern Web Dev Frameworks</a>
+      <a class="signature chip" href="/"><span class="signature-dot" aria-hidden="true"></span>Modern Web Frameworks</a>
       <details class="chapter-index menu">
         <summary class="chip chip--round">All chapters</summary>
         <nav aria-label="Chapters">{projects.map(project => <a href={route(project)}><span>{String(project.index+1).padStart(2,'0')}</span>{project.title}</a>)}</nav>
       </details>
       <details class="framework-menu menu">
         <summary class="chip">Frameworks</summary>
-        <nav aria-label="Frameworks">{frameworkLinks.map(([name,href])=><a href={href}>{name}</a>)}</nav>
+        <nav aria-label="Frameworks">{frameworkGroups.map(group=><><span class="menu-group pixel">{group.label}</span>{group.links.map(([name,href])=><a href={href}>{name}</a>)}</>)}</nav>
       </details>
     </header>
     <section class="stage" aria-label="Archive terminal" tabindex="0">
@@ -41,7 +41,7 @@ const first = projects[0];
     </section>
     <div class="catalogue" aria-live="polite" aria-atomic="true">
       <p class="edge edge--left pixel" data-discipline>{first.discipline}</p>
-      <p class="edge edge--right pixel" data-count>01 / 08</p>
+      <p class="edge edge--right pixel" data-count>01 / {String(projects.length).padStart(2,'0')}</p>
       <div class="headline">
         <h1 class="pixel" data-title>{first.title}</h1>
         <p class="lesson-question">What would you build with each one?</p>

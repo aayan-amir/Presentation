@@ -4,8 +4,15 @@ const lesson=document.querySelector<HTMLElement>('[data-lesson]');
 if(lesson)mount(lesson);
 
 function mount(page:HTMLElement){
+  // Going back to the terminal plays the camera pull-out there; mark the trip.
+  const markReturn=()=>{try{sessionStorage.setItem('index-works-return',JSON.stringify({slug:page.dataset.slug,time:Date.now()}));}catch{}};
+  for(const link of page.querySelectorAll<HTMLAnchorElement>('a[data-return]')) link.addEventListener('click',markReturn);
   document.addEventListener('keydown',event=>{
     if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||event.repeat)return;
+    if(event.key==='Escape'&&!document.querySelector('details[open]')){
+      const terminal=page.querySelector<HTMLAnchorElement>('a[data-return]');
+      if(terminal){event.preventDefault();markReturn();location.assign(terminal.href);return;}
+    }
     if(event.target instanceof Element && event.target.closest('a,button,input,select,textarea,summary,video,[contenteditable]'))return;
     const destination=event.key.toLowerCase()==='n'?page.dataset.next:event.key.toLowerCase()==='p'?page.dataset.prev:undefined;
     if(destination){event.preventDefault();location.assign(destination);}

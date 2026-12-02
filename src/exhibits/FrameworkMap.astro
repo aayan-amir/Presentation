@@ -1,0 +1,37 @@
+---
+import {pairs, alsoRan} from '../frameworks';
+const stacks = new Map<string, {name: string; slug?: string; of: number[]}>();
+pairs.forEach((pair, i) => pair.stacks.forEach(stack => {
+  const entry = stacks.get(stack.name) ?? {...stack, of: []};
+  entry.of.push(i);
+  stacks.set(stack.name, entry);
+}));
+const href = (slug?: string) => slug ? `/chapters/${slug}/` : undefined;
+---
+<section class="experiment atlas atlas-map" data-switch data-active="0" aria-label="UI frameworks and their full-stack partners">
+  <div class="atlas-visual">
+    <div class="map" aria-hidden="true">
+      <div class="map-col">
+        <span class="map-head pixel">UI framework</span>
+        {pairs.map((pair, i) => <span class="map-node map-ui" data-ui={i}>{pair.ui}</span>)}
+      </div>
+      <div class="map-wire"><i></i></div>
+      <div class="map-col">
+        <span class="map-head pixel">Full-stack framework</span>
+        {[...stacks.values()].map(stack => <span class="map-node map-stack" data-of={stack.of.join(' ')}>{stack.name}</span>)}
+      </div>
+    </div>
+  </div>
+  <div class="atlas-readout">
+    <div class="atlas-controls" hidden role="group" aria-label="Choose a UI framework">
+      {pairs.map((pair, i) => <button type="button" data-switch-button={i} aria-pressed={i === 0 ? 'true' : 'false'}>{pair.ui}</button>)}
+    </div>
+    <div class="atlas-copy" aria-live="polite">
+      {pairs.map((pair, i) => <div data-copy={i}>
+        <h2>{pair.uiSlug ? <a href={href(pair.uiSlug)}>{pair.ui}</a> : pair.ui} →</h2>
+        <p>{pair.stacks.map((stack, j) => <>{j > 0 && ', '}{stack.slug ? <a href={href(stack.slug)}>{stack.name}</a> : stack.name}</>)}</p>
+      </div>)}
+    </div>
+    <p class="map-also">{alsoRan}</p>
+  </div>
+</section>

@@ -6,7 +6,7 @@ import {
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {asset, chapters as projects, type Chapter as Project} from '../chapters';
-import {drawGlitch, drawProgram, palettes} from './crt';
+import {drawGlitch, drawProgram, palette} from './crt';
 
 type Key = 'left' | 'open' | 'right';
 export interface TerminalScene {
@@ -16,6 +16,8 @@ export interface TerminalScene {
   enter(): Promise<void>;
   /** Scroll story progress 0–1: turn to face the viewer, then push into the CRT. */
   setScroll(progress:number, fill:number): void;
+  /** Start inside the CRT and pull the camera back out (returning from a lesson). */
+  emerge(): void;
   orbit(): void;
   reset(): void;
   dispose(): void;
@@ -107,8 +109,6 @@ export async function createScene(
       if(!node) throw new Error(`Model is missing ${name}`);
       pivots.set(key,{node,rest:node.position.y,button:overlay.querySelector(`[data-key="${key}"]`),time:-1000});
     }
-    const textureLoader=new TextureLoader();
-    let wanted=initial.slug;
     // The CRT is a live 2D canvas: chapter artwork + a scrolling ticker + scanlines.
     const crt=document.createElement('canvas');
     crt.width=768;crt.height=576;
@@ -152,23 +152,13 @@ export async function createScene(
       const now=performance.now();
       if(project.slug!==current.slug){glitchAt=now;glitchSeed=1+Math.floor(Math.random()*1e6);programAt=now+200;}
       current=project;
-      tickerColor=palettes[project.slug].accent;
+      tickerColor=palette(project).accent;
       setTicker(project);
       drawScreen(now);
     };
-    const loadTexture=async(project:Project)=>{
-      const texture=await textureLoader.loadAsync(asset(project,'crt'));
-      if(disposed){texture.dispose();return;}
-      texture.flipY=false;
-      texture.colorSpace=SRGBColorSpace;
-      texture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
-      textures.set(project.slug,texture);
-      if(wanted===project.slug) {
-        applyScreen(project);
-        if (textures.size>1) resume();
-      }
-    };
-    await loadTexture(initial);
+    // The screen is drawn live, so it needs no image files; wait for the pixel font before the first frame.
+    await Promise.race([document.fonts.load('28px "Geist Pixel"'),new Promise(resolve=>setTimeout(resolve,1500))]).catch(()=>{});
+    applyScreen(initial);
     const studio = new RoomEnvironment();
     const pmrem = new PMREMGenerator(renderer);
     environment = pmrem.fromScene(studio,.045);
@@ -230,6 +220,9 @@ export async function createScene(
     }
     // Scroll pose: 6–40% turns the machine to face you, 40–100% pushes into the screen.
     let scroll=0, scrollTarget=0, scrollFill=.5;
+    const EMERGE=1100;
+    let emergeAt=-1;
+    const restPos=new Vector3(), restLook=new Vector3();
     const scrollTo=new Vector3(), scrollLook=new Vector3();
     look.copy(viewTarget);
     function placeCamera() {
@@ -288,7 +281,20 @@ export async function createScene(
         camera.updateMatrixWorld();
         if(p>.55 && !glitched){glitched=true;glitchAt=now;glitchSeed=7+Math.floor(Math.random()*1e6);}
         if(p===1 && diveDone){const done=diveDone;diveDone=undefined;done();}
-      } else placeCamera();
+      } else {
+        placeCamera();
+        if(emergeAt>=0){
+          // Return from a lesson: start inside the CRT and pull back out to the resting pose.
+          const p=Math.min((now-emergeAt)/EMERGE,1), e=p===1?1:1-Math.pow(2,-10*p);
+          restPos.copy(camera.position); restLook.copy(look);
+          screenTarget(diveTo,lookTo);
+          camera.position.lerpVectors(diveTo,restPos,e);
+          look.lerpVectors(lookTo,restLook,e);
+          camera.lookAt(look);
+          camera.updateMatrixWorld();
+          if(p===1) emergeAt=-1;
+        }
+      }
       drawScreen(now);
       feet.forEach((point,index)=>{
         projected.copy(point).project(camera);
@@ -309,7 +315,7 @@ export async function createScene(
     function loop(now:number) {
       if(disposed || document.hidden || !inView) {frame=0;return;}
       // Full frame rate while something is moving; ~30fps when idle, ~15fps on software GPUs.
-      const busy=orbitAt>=0 || diveAt>=0 || scroll!==scrollTarget || activePointer!==undefined || now-lightAt<650 ||
+      const busy=orbitAt>=0 || diveAt>=0 || emergeAt>=0 || scroll!==scrollTarget || activePointer!==undefined || now-lightAt<650 ||
         [...pivots.values()].some(part=>now-part.time<170);
       const gap=software?66:busy?0:32;
       if(now-lastDraw<gap){frame=requestAnimationFrame(loop);return;}
@@ -372,9 +378,9 @@ export async function createScene(
     resume();
     return {
       enter:startDive,
+      emerge(){diveAt=-1;diveDone=undefined;emergeAt=performance.now();glitchAt=emergeAt;glitchSeed=11+Math.floor(Math.random()*1e6);resume();},
       setScroll(progress,fill){scrollTarget=MathUtils.clamp(progress,0,1);scrollFill=fill;resume();},
       select(project){
-        wanted=project.slug;
         applyScreen(project);
         const next=project.atmosphere==='warm'?1:0;
         if(next!==lightTarget){lightFrom=lightMix;lightTarget=next;lightAt=performance.now();}

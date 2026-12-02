@@ -1,6 +1,6 @@
 import {asset, home, chapters as projects, route} from '../chapters';
 import type {TerminalScene} from './scene';
-import {palettes} from './crt';
+import {palette} from './crt';
 
 type Command = 'left' | 'open' | 'right';
 const root = document.querySelector<HTMLElement>('[data-archive]');
@@ -62,9 +62,29 @@ function mount(root: HTMLElement) {
     if(loadTarget>=1&&loadShown>=100){counting=false;window.setTimeout(reveal,160);return;}
     requestAnimationFrame(countUp);
   }
+  // Returning from a lesson (its Terminal links set this marker): the page starts inside the CRT.
+  let returning=false;
+  try{
+    const marker=JSON.parse(sessionStorage.getItem('index-works-return')||'null');
+    sessionStorage.removeItem('index-works-return');
+    returning=!!marker&&Date.now()-marker.time<6000&&marker.slug===projects[fromUrl()].slug;
+  }catch{}
+  function playReturn(){
+    if(!scene||reduced())return;
+    onScroll();
+    root.dataset.returning='';
+    root.dataset.emerging='';
+    void stage.offsetWidth;
+    scene.emerge();
+    requestAnimationFrame(()=>{
+      delete root.dataset.emerging;
+      window.setTimeout(()=>delete root.dataset.returning,1200);
+    });
+  }
   function reveal(){
     if(loaderDone)return;
     loaderDone=true;
+    if(returning)playReturn();
     if(counter)counter.textContent='100';
     root.dataset.reveal='';
     loader!.dataset.done='';
@@ -161,7 +181,7 @@ function mount(root: HTMLElement) {
         // the camera dives into the CRT, the screen glitches, then the lesson loads.
         const cover=Math.max(innerWidth,innerHeight)/Math.max(stage.offsetWidth,1)*1.08;
         root.style.setProperty('--cover',cover.toFixed(3));
-        root.style.setProperty('--entry-bg',palettes[project.slug].bg);
+        root.style.setProperty('--entry-bg',palette(project).bg);
         window.setTimeout(async()=>{
           root.dataset.diving='';
           await Promise.race([live.enter(),new Promise(resolve=>setTimeout(resolve,1300))]);
@@ -171,7 +191,7 @@ function mount(root: HTMLElement) {
         },85);
         return;
       }
-      entry.src=asset(project,'crt');
+      entry.src=asset(project,'poster');
       window.setTimeout(()=>{
         root.dataset.opening='';
         try{sessionStorage.setItem('index-works-arrival',JSON.stringify({slug:project.slug,time:Date.now()}));}catch{}
@@ -210,9 +230,11 @@ function mount(root: HTMLElement) {
     if(!event.persisted) return;
     opening=false;
     delete root.dataset.opening;
+    const dived=root.hasAttribute('data-diving');
     delete root.dataset.diving;
     scene?.reset();
     onScroll();
+    if(dived)playReturn();
     requested=fromUrl();
     show(requested);
     applyMotion();

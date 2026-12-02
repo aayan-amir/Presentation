@@ -1,0 +1,66 @@
+---
+import type {Framework, Render} from '../frameworks';
+import {tiers} from '../frameworks';
+interface Props { fw: Framework; builtOnHref?: string }
+const {fw, builtOnHref} = Astro.props;
+const allRenders: Render[] = ['CSR', 'SSR', 'SSG', 'Streaming', 'Server components', 'Islands', 'Resumable'];
+const renderHelp: Record<Render, string> = {
+  CSR: 'Client-side rendering: the browser builds the page',
+  SSR: 'Server-side rendering: HTML is built per request',
+  SSG: 'Static generation: HTML is built ahead of time',
+  Streaming: 'HTML is sent in chunks as data arrives',
+  'Server components': 'Components that only ever run on the server',
+  Islands: 'Static HTML with small interactive islands',
+  Resumable: 'Picks up server state without re-running components',
+};
+
+// Tiny build-time highlighter: one pass, single-line tokens only, so each line can animate on its own.
+const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const keywords = 'const|let|var|function|return|export|default|async|await|import|from|class|new|if|for|of|in';
+const token = new RegExp(`(\\/\\/[^\\n]*|<!--[^\\n]*?-->)|('(?:\\\\.|[^'\\\\\\n])*'|"(?:\\\\.|[^"\\\\\\n])*"|\`[^\`\\n]*\`)|\\b(${keywords})\\b|(\\$[a-zA-Z]+|@[A-Za-z]+)|(\\b\\d+\\b)`, 'g');
+function highlight(code: string) {
+  let out = '', last = 0;
+  for (const match of code.matchAll(token)) {
+    out += escape(code.slice(last, match.index));
+    const [text, comment, string, keyword, rune, number] = match;
+    const kind = comment ? 'c' : string ? 's' : keyword ? 'k' : rune ? 'r' : number ? 'n' : '';
+    out += `<span class="t-${kind}">${escape(text)}</span>`;
+    last = match.index! + text.length;
+  }
+  return (out + escape(code.slice(last))).split('\n');
+}
+const lines = highlight(fw.code);
+const file = {jsx: 'Counter.jsx', vue: 'Component.vue', ts: 'component.ts', svelte: 'Counter.svelte', tsx: 'route.tsx', astro: 'index.astro', html: 'index.html'}[fw.codeLang] ?? fw.codeLang;
+---
+<section class="experiment fw" style={`--fw:${fw.color};--fw-ink:${fw.ink}`} aria-label={`${fw.name} at a glance`}>
+  <figure class="fw-code">
+    <div class="fw-code-bar" aria-hidden="true"><i></i><i></i><i></i><span>{file}</span></div>
+    <pre><code>{lines.map((line, i) => <span class="line" style={`--l:${i}`} set:html={line || ' '} />)}</code></pre>
+    <figcaption>{fw.codeNote}</figcaption>
+  </figure>
+  <div class="fw-facts">
+    <span class="fw-tier pixel">{tiers[fw.tier].label}</span>
+    <dl>
+      <div><dt>Made by</dt><dd>{fw.by}</dd></div>
+      <div><dt>Since</dt><dd>{fw.since}</dd></div>
+      <div><dt>Right now</dt><dd>{fw.status}</dd></div>
+      {fw.builtOn && <div><dt>Built on</dt><dd>{builtOnHref ? <a href={builtOnHref}>{fw.builtOn}</a> : fw.builtOn}</dd></div>}
+      <div><dt>Reactivity</dt><dd>{fw.reactivity}</dd></div>
+    </dl>
+    {fw.survey ? <div class="fw-survey" aria-label="State of JavaScript 2025">
+      <div><b class="pixel">{fw.survey.usage}%</b><span>have used it{fw.survey.label ? ` (${fw.survey.label})` : ''}</span><i style={`--v:${fw.survey.usage}%`}></i></div>
+      <div><b class="pixel">{fw.survey.satisfaction}%</b><span>would use it again</span><i style={`--v:${fw.survey.satisfaction}%`}></i></div>
+      <small>State of JavaScript 2025 survey</small>
+    </div> : <p class="fw-survey-none">Too new for the 2025 survey{fw.slug==='tanstack-start' ? ': it only appeared as a write-in.' : '.'}</p>}
+    <div class="fw-renders" role="list" aria-label="Rendering modes">
+      {allRenders.map(mode => <span role="listitem" class:list={['render', {on: fw.renders.includes(mode)}]} title={renderHelp[mode]}>
+        <span class="sr-only">{fw.renders.includes(mode) ? 'Supports' : 'Does not focus on'}</span> {mode}
+      </span>)}
+    </div>
+  </div>
+</section>
+<section class="fw-fit" aria-label="When to use it">
+  <div class="fit fit--yes"><h2 class="pixel">Use it when</h2><ul>{fw.useWhen.map(item => <li>{item}</li>)}</ul></div>
+  <div class="fit fit--no"><h2 class="pixel">Think twice when</h2><ul>{fw.skipWhen.map(item => <li>{item}</li>)}</ul></div>
+  <aside class="fw-fact"><strong class="pixel">Did you know?</strong><p>{fw.fact}</p></aside>
+</section>

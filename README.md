@@ -1,6 +1,6 @@
-# Modern Web Dev Frameworks
+# Modern Web Frameworks
 
-An interactive introduction to frameworks, web languages, and how to choose a stack. The 3D archive terminal opens eight chapters. The Frameworks menu provides direct links to Next.js, Astro, Remix, TanStack Start, and SvelteKit.
+An interactive tour of the web frameworks people use today, the ones to watch, and how to choose. The 3D terminal opens 18 chapters: what a framework is, a map of the landscape, one page per framework (React, Vue, Angular, Svelte, Solid, htmx, Next.js, Nuxt, SvelteKit, Astro, React Router, Qwik, TanStack Start, Remix 3), real survey data and a wrap-up.
 
 ## Preview
 
@@ -27,5 +27,5 @@ Deploy the static `dist/` directory. Home and the chapters are ordinary HTML. Ho
 
 The editable model lives at `art/terminal.blend`. The Blender script in the same directory regenerates the GLB from the model recipe and produces transparent poster renders in `review/`. The packaged WebP posters use those source renders. The selected CRT artwork and the three frames for each exhibit come from the approved media archive.
 
-Register lesson entries in `src/chapters.ts`. `art/lesson_previews.py` regenerates the CRT previews and poster variants. The local survey snapshot includes the publisher’s chart-data URL.
+Framework pages come from `src/frameworks.ts` (facts, code sample, fit, survey numbers, spoken script, sources); `src/chapters.ts` adds the intro, map, survey and wrap-up around them. The CRT screen animations are drawn live by `src/terminal/crt.ts`. After changing chapters, build, run `npx astro preview --port 4322` and then `node art/capture_posters.mjs` to re-capture the poster stills.
 

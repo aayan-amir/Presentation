@@ -22,9 +22,6 @@
 .presenter small{color:var(--color-muted)}
 .watch-panel button,.watch-panel select,.survey-controls button{min-height:44px;border:1px solid var(--line);background:var(--paper);text-align:left;padding:6px 12px;color:var(--ink)}
 .survey-controls button[aria-pressed=true]{outline:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 19%,var(--paper));outline-offset:-2px}
-.next-js .experiment{--surface:#0e1922;--paper:#172934;--ink:#e8faf7;--muted:#b0c9cb;--line:#9bb8bf3d;--accent:#8ce7d3;--display:"Barlow Condensed",sans-serif}
-.remix-3 .experiment{--surface:#22192f;--paper:#322342;--ink:#fbf0ff;--muted:#d7bbec;--line:#d6a9fa47;--accent:#dca7ff;--display:"Barlow Condensed",sans-serif}
-.two-to-watch .experiment{--surface:#f2e6d8;--paper:#fbf3e9;--accent:#913f30}
 .watch-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .watch-panel{border:1px solid var(--line);padding:clamp(17px,3vw,35px);display:grid;align-content:start;gap:13px;background:var(--paper)}
 .watch-panel h2{font-size:clamp(30px,4vw,55px);line-height:.94;letter-spacing:-.07em}
@@ -42,8 +39,6 @@
 .survey .row i{height:11px;background:linear-gradient(90deg,var(--accent) var(--rate),#cdd7e3 var(--rate))}
 .survey-scale{display:flex;justify-content:space-between;margin:12px 51px 0 105px;font-size:10px;color:var(--muted)}
 [data-arrival] .experiment{animation:chapter-arrival .42s cubic-bezier(.15,.65,.3,1) both}
-.next-js[data-arrival] .experiment{animation-name:dispatch-arrival}
-.remix-3[data-arrival] .experiment{animation-name:frame-arrival}
 @keyframes chapter-arrival{from{opacity:.25;transform:translateY(10px)}}
 @keyframes dispatch-arrival{from{opacity:.4;clip-path:inset(0 0 55% 0)}to{clip-path:inset(0)}}
 @keyframes frame-arrival{from{opacity:.3;transform:scale(.96)}}

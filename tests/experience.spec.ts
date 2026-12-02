@@ -1,4 +1,5 @@
 import {expect, test} from '@playwright/test';
+import {chapters} from '../src/chapters';
 
 test('rapid terminal input opens the latest chapter and Back restores selection', async({page})=>{
   await page.route('**/terminal.glb',request=>request.abort());
@@ -7,55 +8,45 @@ test('rapid terminal input opens the latest chapter and Back restores selection'
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/\/chapters\/next-js\/$/);
-  await expect(page.getByRole('heading',{level:1})).toHaveText('Next.js');
-  await page.getByRole('button',{name:'Together'}).click();
-  await expect(page.getByRole('heading',{name:'A dashboard with two jobs'})).toBeVisible();
+  // Software-rendered Chromium can take several seconds to commit the cross-document view transition.
+  await expect(page).toHaveURL(/\/chapters\/react\/$/,{timeout:15_000});
+  await expect(page.getByRole('heading',{level:1})).toHaveText('React');
+  await expect(page.getByRole('heading',{name:'Use it when'})).toBeVisible();
+  await expect(page.locator('.fw-survey')).toContainText('85%');
   await page.getByRole('link',{name:'← Terminal',exact:true}).click();
-  await expect(page).toHaveURL(/\?chapter=next-js$/);
-  await expect(page.getByRole('heading',{level:1})).toHaveText('Next.js');
+  await expect(page).toHaveURL(/\?chapter=react$/);
+  await expect(page.getByRole('heading',{level:1})).toHaveText('React');
 });
 
-test('all eight chapters form a continuous presentation', async({page})=>{
+test(`all ${chapters.length} chapters form a continuous presentation`, async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/');
   await expect(page.locator('[data-archive]')).toHaveAttribute('data-reduced','');
   await expect(page.locator('canvas')).toHaveCount(0);
   await expect.poll(()=>page.locator('.poster').evaluate(img=>(img as HTMLImageElement).naturalWidth)).toBe(800);
   await page.locator('[data-command="open"]').click();
-  const headings=['What is a web framework?','Languages now and next','Next.js','Astro','Remix 3','Two frameworks to watch','Usage and satisfaction','Pick a stack'];
-  for(let index=0;index<headings.length;index++){
-    await expect(page.getByRole('heading',{level:1})).toHaveText(headings[index]);
-    if(index<headings.length-1)await page.getByRole('link',{name:'Next chapter'}).click();
+  for(const [index,chapter] of chapters.entries()){
+    await expect(page.getByRole('heading',{level:1})).toHaveText(chapter.title);
+    if(index<chapters.length-1)await page.locator('a[rel="next"]').click();
   }
   await page.getByRole('button',{name:'React app'}).click();
   await expect(page.getByRole('heading',{name:'Start with Next.js'})).toBeVisible();
   await page.getByRole('heading',{level:1}).click();
   await page.keyboard.press('p');
-  await expect(page.getByRole('heading',{level:1})).toHaveText('Usage and satisfaction');
+  await expect(page.getByRole('heading',{level:1})).toHaveText('Usage vs satisfaction');
 });
 
-test('framework shortcuts and mission URL state work', async({page})=>{
+test('framework menu, map and survey are interactive', async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/');
   await page.getByText('Frameworks',{exact:true}).click();
   await page.getByRole('link',{name:'TanStack Start'}).click();
-  await expect(page).toHaveURL(/#tanstack-start$/);
-  await page.getByLabel('Mission status').selectOption('archived');
-  await page.getByRole('button',{name:'Apply'}).click();
-  await expect(page).toHaveURL(/\?status=archived#tanstack-start$/);
-  await page.getByRole('link',{name:'Reopen this view'}).click();
-  await expect(page.locator('[data-mission="archived"]')).toBeVisible();
-  await expect(page.locator('[data-mission="active"]')).toBeHidden();
-  await page.getByRole('button',{name:'Load',exact:true}).click();
-  await expect(page.getByText('+page.server.ts → load mission data')).toBeVisible();
-});
-
-test('Astro islands and survey measures can be switched',async({page})=>{
-  await page.goto('/chapters/astro/');
-  await page.getByRole('button',{name:'Portfolio',exact:true}).click();
-  await expect(page.locator('.atlas-astro')).toHaveAttribute('data-active','2');
-  await expect(page.getByRole('heading',{name:'Activate a gallery when it appears'})).toBeVisible();
+  await expect(page).toHaveURL(/\/chapters\/tanstack-start\/$/);
+  await expect(page.getByText('Too new for the 2025 survey')).toBeVisible();
+  await page.goto('/chapters/the-map/');
+  await page.getByRole('button',{name:'Svelte',exact:true}).click();
+  await expect(page.locator('.atlas-map')).toHaveAttribute('data-active','3');
+  await expect(page.getByRole('heading',{name:'Svelte →'})).toBeVisible();
   await page.goto('/chapters/usage-and-satisfaction/');
   await expect(page.locator('[data-chart="usage"]')).toContainText('59%');
   await page.getByRole('button',{name:'Satisfaction'}).click();
@@ -63,12 +54,11 @@ test('Astro islands and survey measures can be switched',async({page})=>{
   await expect(page.locator('[data-chart="usage"]')).toBeHidden();
 });
 
-test('language display changes its code example and explanation',async({page})=>{
-  await page.goto('/chapters/languages/');
-  await page.getByRole('button',{name:'Rust',exact:true}).click();
-  await expect(page.getByText('Watch Rust + WebAssembly')).toBeVisible();
-  await expect(page.locator('.language-frame:visible code')).toContainText('pub fn pixels');
-  await expect(page.getByRole('heading',{name:'Compute-heavy browser code'})).toBeVisible();
+test('every framework page shows its own code sample',async({page})=>{
+  for(const [slug,snippet] of [['react','useState'],['vue','ref(0)'],['svelte','$state'],['htmx','hx-post'],['astro','client:visible']]){
+    await page.goto(`/chapters/${slug}/`);
+    await expect(page.locator('.fw-code code')).toContainText(snippet);
+  }
 });
 
 test.describe('without JavaScript',()=>{
@@ -78,8 +68,8 @@ test.describe('without JavaScript',()=>{
     await page.getByRole('link',{name:'Start chapter 01'}).click();
     await expect(page.getByRole('heading',{level:1})).toHaveText('What is a web framework?');
     await expect(page.getByRole('heading',{name:'HTML · CSS · JavaScript'})).toBeVisible();
-    await page.getByRole('link',{name:'Next chapter'}).click();
-    await expect(page.getByRole('heading',{name:'Backend services'})).toBeVisible();
+    await page.locator('a[rel="next"]').click();
+    await expect(page.getByRole('heading',{level:1})).toHaveText('The map');
   });
 });
 
@@ -90,10 +80,8 @@ test('live orbit is interruptible and context loss exposes the poster',async({pa
   await page.getByRole('button',{name:'Orbit PC'}).click();
   await expect(page.locator('[data-archive]')).toHaveAttribute('data-orbiting','');
   await page.locator('[data-command="right"]').click();
-  await expect(page.getByRole('heading',{level:1})).toHaveText('Languages now and next');
-  await expect(page.locator('[data-archive]')).not.toHaveAttribute('data-orbiting','');
+  await expect(page.getByRole('heading',{level:1})).toHaveText('The map');
+  await expect(page.locator('[data-archive]')).not.toHaveAttribute('data-orbiting','',{timeout:15_000});
   await page.locator('canvas').evaluate(canvas=>canvas.dispatchEvent(new Event('webglcontextlost',{cancelable:true})));
   await expect(page.locator('[data-archive]')).toHaveAttribute('data-mode','poster');
 });
-
-
