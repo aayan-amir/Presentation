@@ -49,7 +49,8 @@
 
 /* Framework colour accents on the page chrome */
 .kind-framework .eyebrow::after{background:var(--fw)}
-.kind-framework .lead h1{text-decoration:underline;text-decoration-color:var(--fw);text-decoration-thickness:.08em;text-underline-offset:.14em}
+/* Accent bar under the title (an underline would not reach the per-word animation boxes) */
+.kind-framework .lead h1::after{content:"";display:block;width:1.6em;height:.08em;margin-top:.1em;background:var(--fw);border-radius:2px}
 
 /* The map page */
 .atlas-map .atlas-visual{background:var(--color-surface-2)}
@@ -99,3 +100,27 @@
 .refs-group ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px}
 .refs-group a{text-underline-offset:3px;text-decoration-color:var(--color-accent)}
 .refs-foot{margin-top:8px;padding-top:12px;border-top:1px solid var(--color-line);font-size:14px;color:var(--color-muted)}
+
+/* ---- One slide per framework: code | facts | fit, side by side ---- */
+.fw{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.95fr)}
+.fw-side{display:grid;gap:12px;align-content:start}
+.fw-side .fit,.fw-side .fw-fact{padding:16px 18px}
+.fw-facts{gap:14px}
+.fw-facts dl{gap:8px}
+.fw-facts dl div{padding-bottom:8px}
+.fw-render-key li{display:flex;gap:8px;align-items:baseline}
+.fw-render-key .render{flex:none;cursor:default}
+[data-stream] .fw-side>*{animation:rise-in .6s var(--ease-out-expo) both;animation-delay:.7s}
+[data-stream] .fw-side>:nth-child(2){animation-delay:.78s}[data-stream] .fw-side>:nth-child(3){animation-delay:.86s}
+@media(max-width:1100px){.fw{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.fw-side{grid-column:1/-1;grid-template-columns:1fr 1fr 1.1fr}}
+@media(max-width:860px){.fw-side{grid-template-columns:minmax(0,1fr)}}
+/* Long code lines wrap with a hanging indent instead of scrolling sideways */
+.fw-code pre{overflow:hidden}
+.fw-code .line{white-space:pre-wrap;overflow-wrap:anywhere;padding-left:2ch;text-indent:-2ch}
+.lesson[data-slide] .fw-code pre{font-size:18px}
+/* Map: two columns of full-stack frameworks keep it short enough to show large */
+.map-col:last-child{grid-template-columns:1fr 1fr}
+.map-col:last-child .map-head{grid-column:1/-1}
+.map{grid-template-columns:.8fr 40px 1.4fr}
+
+.atlas-map .atlas-copy h2{font-size:34px}

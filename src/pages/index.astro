@@ -1,8 +1,10 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import {chapters as projects, frameworkGroups, asset, route} from '../chapters';
+import {palette} from '../terminal/crt';
 import '../styles/home.css';
 const first = projects[0];
+const summary = projects.map(({slug,title,discipline,atmosphere,index}) => ({slug,title,discipline,atmosphere,index,bg:palette(projects[index]).bg}));
 ---
 <Layout title="Modern Web Frameworks" description="An interactive tour of the web frameworks people use today, and the ones to watch.">
   <script is:inline>document.documentElement.classList.add('js');setTimeout(function(){var a=document.querySelector('[data-archive]'),l=document.querySelector('[data-loader]');if(a&&!a.hasAttribute('data-reveal')){a.setAttribute('data-reveal','');if(l)l.hidden=true;}},10000);</script>
@@ -64,5 +66,6 @@ const first = projects[0];
     <div class="entry" aria-hidden="true"><img alt="" /></div>
   </main>
   </div>
+  <script type="application/json" id="chapter-data" set:html={JSON.stringify(summary)} />
   <script>import '../terminal/controller';</script>
 </Layout>

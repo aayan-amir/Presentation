@@ -1,6 +1,5 @@
-import {asset, home, chapters as projects, route} from '../chapters';
+import {asset, home, chapters as projects, route} from './client-chapters';
 import type {TerminalScene} from './scene';
-import {palette} from './crt';
 
 type Command = 'left' | 'open' | 'right';
 const root = document.querySelector<HTMLElement>('[data-archive]');
@@ -97,6 +96,7 @@ function mount(root: HTMLElement) {
     stopScroll();
     scene?.dispose();
     scene=undefined;
+    for(const key of overlay.querySelectorAll<HTMLElement>('[data-key]')){key.style.left='';key.style.top='';key.style.transform='';}
     root.dataset.mode='poster';
     orbit.disabled=true;
     setOrbit(false);
@@ -104,6 +104,18 @@ function mount(root: HTMLElement) {
   // Scroll story: Lenis smooths the wheel; progress drives the scene pose, chrome fade and stage zoom.
   const track=document.querySelector<HTMLElement>('[data-track]');
   let lenis:{destroy():void; scrollTo(target:number,options?:object):void}|undefined;
+  const studio=root.querySelector<HTMLElement>('.studio')!;
+  const fading=[...root.querySelectorAll<HTMLElement>('.mast,.catalogue')];
+  const controls=root.querySelector<HTMLElement>('.controls')!;
+  const cue=root.querySelector<HTMLElement>('.scroll-cue')!;
+  let lastCover='';
+  const written=new WeakMap<HTMLElement,Record<string,string>>();
+  function setStyle(element:HTMLElement,property:'transform'|'opacity',value:string){
+    const record=written.get(element)??{};
+    if(record[property]===value)return;
+    record[property]=value;written.set(element,record);
+    if(value)element.style.setProperty(property,value);else element.style.removeProperty(property);
+  }
   function onScroll(){
     if(!track)return;
     const max=track.offsetHeight-innerHeight;
@@ -111,11 +123,18 @@ function mount(root: HTMLElement) {
     const dive=p<=.4?0:Math.min((p-.4)/.6,1);
     const eased=dive*dive*(3-2*dive);
     const cover=Math.max(innerWidth,innerHeight)/Math.max(stage.offsetWidth,1)*1.08;
-    root.style.setProperty('--p',p.toFixed(4));
-    root.style.setProperty('--dive',eased.toFixed(4));
-    root.style.setProperty('--cover',cover.toFixed(3));
-    root.toggleAttribute('data-scrolled',p>.08);
-    root.toggleAttribute('data-fullscreen',p>.97);
+    // Write only to the few elements that change, and only when the value changes. (Writing CSS
+    // variables on the page root restyled the whole page on every scroll frame.)
+    const coverText=cover.toFixed(3);
+    if(coverText!==lastCover){lastCover=coverText;root.style.setProperty('--cover',coverText);}
+    setStyle(stage,'transform',eased>0?`translate(-50%,-50%) scale(${(1+(cover-1)*eased).toFixed(4)})`:'');
+    setStyle(studio,'opacity',eased>0?(1-eased).toFixed(3):'');
+    const fade=Math.max(0,1-p*9);
+    for(const element of fading) setStyle(element,'opacity',fade<1?fade.toFixed(3):'');
+    setStyle(controls,'opacity',p>0?Math.max(0,1-p*5).toFixed(3):'');
+    setStyle(cue,'opacity',p>0?Math.max(0,1-p*30).toFixed(3):'');
+    if(root.hasAttribute('data-scrolled')!==p>.08) root.toggleAttribute('data-scrolled',p>.08);
+    if(root.hasAttribute('data-fullscreen')!==p>.97) root.toggleAttribute('data-fullscreen',p>.97);
     // End frame: the CRT fits the window (letterboxed by its own bezel) rather than overfilling it.
     const canvasSize=Math.max(stage.offsetWidth,1)*cover;
     scene?.setScroll(p,Math.min(innerHeight*.92,innerWidth*.96*.75)/canvasSize);
@@ -130,23 +149,52 @@ function mount(root: HTMLElement) {
   function stopScroll(){
     lenis?.destroy();
     lenis=undefined;
-    root.style.setProperty('--p','0');
-    root.style.setProperty('--dive','0');
+    setStyle(stage,'transform','');
+    setStyle(studio,'opacity','');
+    for(const element of [...fading,controls,cue]) setStyle(element,'opacity','');
     root.removeAttribute('data-scrolled');
     root.removeAttribute('data-fullscreen');
   }
-  window.addEventListener('scroll',onScroll,{passive:true});
-  window.addEventListener('resize',onScroll);
+  // Lenis and native scroll can both fire within one frame; handle scroll at most once per frame.
+  let scrollQueued=false;
+  const queueScroll=()=>{if(scrollQueued)return;scrollQueued=true;requestAnimationFrame(()=>{scrollQueued=false;onScroll();});};
+  window.addEventListener('scroll',queueScroll,{passive:true});
+  window.addEventListener('resize',queueScroll);
+  let modelDownload:Promise<ArrayBuffer>|undefined;
+  function downloadModel(){
+    // Cached across scene restarts (e.g. pausing and resuming motion).
+    modelDownload??=(async()=>{
+      const response=await fetch('/works/terminal.glb');
+      if(!response.ok||!response.body)throw new Error(`Model request failed: ${response.status}`);
+      const total=Number(response.headers.get('content-length'))||432064;
+      const reader=response.body.getReader();
+      const parts:Uint8Array[]=[];let loaded=0;
+      for(;;){
+        const {done,value}=await reader.read();
+        if(done)break;
+        parts.push(value);loaded+=value.byteLength;
+        setProgress(.1+.7*Math.min(loaded/total,1));
+      }
+      const bytes=new Uint8Array(loaded);let offset=0;
+      for(const part of parts){bytes.set(part,offset);offset+=part.byteLength;}
+      return bytes.buffer;
+    })();
+    modelDownload.catch(()=>{modelDownload=undefined;});
+    return modelDownload;
+  }
   async function startScene(){
     const token=++sceneRequest;
     if(reduced()) return;
     root.dataset.mode='loading';
     setProgress(.04);
+    // Download the model while three.js itself is still loading, instead of one after the other.
+    const modelData=downloadModel();
+    modelData.catch(()=>{});
     try{
       const {createScene}=await import('./scene');
       if(token!==sceneRequest||reduced())return;
       setProgress(.1);
-      const ready=await createScene(viewport,overlay,projects[shown],setOrbit,stopScene,setProgress);
+      const ready=await createScene(viewport,overlay,projects[shown],setOrbit,stopScene,setProgress,modelData);
       if(token!==sceneRequest||reduced()){ready.dispose();return;}
       scene=ready;
       scene.select(projects[shown]);
@@ -181,7 +229,7 @@ function mount(root: HTMLElement) {
         // the camera dives into the CRT, the screen glitches, then the lesson loads.
         const cover=Math.max(innerWidth,innerHeight)/Math.max(stage.offsetWidth,1)*1.08;
         root.style.setProperty('--cover',cover.toFixed(3));
-        root.style.setProperty('--entry-bg',palette(project).bg);
+        root.style.setProperty('--entry-bg',project.bg);
         window.setTimeout(async()=>{
           root.dataset.diving='';
           await Promise.race([live.enter(),new Promise(resolve=>setTimeout(resolve,1300))]);

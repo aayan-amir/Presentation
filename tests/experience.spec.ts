@@ -2,6 +2,7 @@ import {expect, test} from '@playwright/test';
 import {chapters} from '../src/chapters';
 
 test('rapid terminal input opens the latest chapter and Back restores selection', async({page})=>{
+  test.setTimeout(120_000); // loads and decodes the 3D model; slow in software-rendered WebKit
   await page.route('**/terminal.glb',request=>request.abort());
   await page.goto('/');
   await expect(page.locator('.actions')).toBeVisible();
@@ -19,6 +20,7 @@ test('rapid terminal input opens the latest chapter and Back restores selection'
 });
 
 test(`all ${chapters.length} chapters form a continuous presentation`, async({page})=>{
+  test.setTimeout(chapters.length * 8_000); // every chapter, one after another
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/');
   await expect(page.locator('[data-archive]')).toHaveAttribute('data-reduced','');

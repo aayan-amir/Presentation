@@ -3,6 +3,9 @@ import '@fontsource-variable/space-grotesk';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import '@fontsource/geist-pixel/latin-400.css';
 import '../styles/base.css';
+// Preload the two fonts every first screen uses, so headings don't wait for CSS to discover them.
+import pixelFont from '@fontsource/geist-pixel/files/geist-pixel-latin-400-normal.woff2?url';
+import bodyFont from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
 interface Props { title: string; description: string }
 const {title, description} = Astro.props;
 ---
@@ -14,6 +17,14 @@ const {title, description} = Astro.props;
     <meta name="description" content={description} />
     <meta name="theme-color" content="#f5f4f0" />
     <title>{title}</title>
+    <script is:inline>
+      // Cross-page transitions only where they are reliable (Chromium); Safari hung or crashed on them.
+      if(/Chrome|Chromium|Edg\//.test(navigator.userAgent)&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+        var vt=document.createElement('style');vt.textContent='@view-transition{navigation:auto}';document.head.appendChild(vt);
+      }
+    </script>
+    <link rel="preload" href={pixelFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
   </head>
   <body><slot /></body>
 </html>

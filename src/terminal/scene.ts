@@ -1,16 +1,19 @@
 import {
   ACESFilmicToneMapping, AmbientLight, Box3, CanvasTexture, Color, DirectionalLight, Group, MathUtils,
-  Mesh, MeshBasicMaterial, Object3D, PerspectiveCamera, PMREMGenerator,
-  Raycaster, Scene, SRGBColorSpace, Texture, TextureLoader, Vector2, Vector3, WebGLRenderer,
+  Mesh, MeshBasicMaterial, Object3D, PerspectiveCamera, PlaneGeometry, PMREMGenerator,
+  Raycaster, Scene, SRGBColorSpace, Texture, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {asset, chapters as projects, type Chapter as Project} from '../chapters';
+import {chapters as projects, type Chapter as Project} from '../chapters';
+import type {ChapterSummary} from './client-chapters';
+const full=(summary:ChapterSummary):Project=>projects.find(chapter=>chapter.slug===summary.slug)??projects[0];
 import {drawGlitch, drawProgram, palette} from './crt';
 
 type Key = 'left' | 'open' | 'right';
 export interface TerminalScene {
-  select(project: Project): void;
+  select(project: ChapterSummary): void;
   press(key: Key): void;
   /** Dive the camera into the CRT; resolves when the screen fills the canvas. */
   enter(): Promise<void>;
@@ -33,10 +36,11 @@ const smooth = (t:number) => t*t*(3-2*t);
 export async function createScene(
   host: HTMLElement,
   overlay: HTMLElement,
-  initial: Project,
+  initial: ChapterSummary,
   onOrbit: (moving:boolean)=>void,
   onLost: ()=>void,
   onProgress: (fraction:number)=>void = ()=>{},
+  modelData?: Promise<ArrayBuffer>,
 ): Promise<TerminalScene> {
   const canvas = document.createElement('canvas');
   const gl = canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'default'});
@@ -89,11 +93,13 @@ export async function createScene(
     fill.position.set(4,4,-3);
     scene.add(fill);
 
+    // The model is Meshopt-compressed (art/optimize_model.mjs). The controller usually starts
+    // downloading it in parallel with this module; otherwise fetch it here.
     // Progress budget: model bytes 10→80%, shader compile 80→100%.
-    const gltf=await new GLTFLoader().loadAsync('/works/terminal.glb',event=>{
-      const total=event.total||1312236;
-      onProgress(.1+.7*Math.min(event.loaded/total,1));
-    });
+    const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    const gltf=modelData
+      ? await loader.parseAsync(await modelData,'/works/')
+      : await loader.loadAsync('/works/terminal.glb',event=>onProgress(.1+.7*Math.min(event.loaded/(event.total||432064),1)));
     onProgress(.8);
     model=gltf.scene;
     scene.add(model);
@@ -103,11 +109,13 @@ export async function createScene(
     base.forEach(material=>previousMaterials.add(material));
     const monitor=new MeshBasicMaterial({toneMapped:false});
     screen.material=monitor;
-    const pivots=new Map<Key,{node:Object3D, rest:number, button:HTMLElement|null, time:number}>();
+    const pivots=new Map<Key,{node:Object3D, rest:number, button:HTMLElement|null, time:number, x:number, y:number}>();
     for(const [key,name] of Object.entries(keys) as [Key,string][]){
       const node=model.getObjectByName(name);
       if(!node) throw new Error(`Model is missing ${name}`);
-      pivots.set(key,{node,rest:node.position.y,button:overlay.querySelector(`[data-key="${key}"]`),time:-1000});
+      pivots.set(key,{node,rest:node.position.y,button:overlay.querySelector(`[data-key="${key}"]`),time:-1000,x:-1,y:-1});
+      const button=pivots.get(key)!.button;
+      if(button){button.style.left='0';button.style.top='0';}
     }
     // The CRT is a live 2D canvas: chapter artwork + a scrolling ticker + scanlines.
     const crt=document.createElement('canvas');
@@ -123,7 +131,7 @@ export async function createScene(
     scan.width=crt.width;scan.height=crt.height;
     {const s=scan.getContext('2d')!;s.fillStyle='rgba(0,0,0,.16)';for(let y=0;y<scan.height;y+=4)s.fillRect(0,y,scan.width,2);}
     const tickerHeight=56, tickerTop=crt.height-tickerHeight;
-    let current:Project=initial, programAt=performance.now(), glitchAt=-Infinity, glitchSeed=1;
+    let current:Project=full(initial), programAt=performance.now(), glitchAt=-Infinity, glitchSeed=1;
     let tickerText='', tickerWidth=1, tickerColor='#ff7021', tickerAt=performance.now();
     const pad=(n:number)=>String(n).padStart(2,'0');
     const setTicker=(project:Project)=>{
@@ -158,7 +166,7 @@ export async function createScene(
     };
     // The screen is drawn live, so it needs no image files; wait for the pixel font before the first frame.
     await Promise.race([document.fonts.load('28px "Geist Pixel"'),new Promise(resolve=>setTimeout(resolve,1500))]).catch(()=>{});
-    applyScreen(initial);
+    applyScreen(full(initial));
     const studio = new RoomEnvironment();
     const pmrem = new PMREMGenerator(renderer);
     environment = pmrem.fromScene(studio,.045);
@@ -176,8 +184,45 @@ export async function createScene(
     const coolRim=new Color(0xd9f5ff), warmRim=new Color(0xffc999);
     let moving=false;
     const projected=new Vector3();
-    const machine=host.parentElement!;
-    const feet=[new Vector3(-.94,.015,1.19),new Vector3(.94,.015,1.19),new Vector3(-.94,.015,-.55),new Vector3(.94,.015,-.55)];
+    // Contact shadow drawn once into a texture on a floor plane. (It used to be four blurred CSS
+    // gradients whose positions were rewritten every frame, forcing a style recalc and repaint.)
+    {
+      const size=256, shade=document.createElement('canvas');
+      shade.width=shade.height=size;
+      const g=shade.getContext('2d')!;
+      const soft=g.createRadialGradient(size/2,size/2,0,size/2,size/2,size/2);
+      soft.addColorStop(0,'rgba(20,22,18,.7)');soft.addColorStop(.45,'rgba(20,22,18,.4)');soft.addColorStop(.75,'rgba(20,22,18,.12)');soft.addColorStop(1,'rgba(20,22,18,0)');
+      g.fillStyle=soft;g.fillRect(0,0,size,size);
+      // Darker spots under the four feet (model-space feet at x ±0.94, z -0.55 / 1.19).
+      for(const [fx,fz] of [[-.94,1.19],[.94,1.19],[-.94,-.55],[.94,-.55]]){
+        const cx=(fx/4.6+.5)*size, cy=((fz-.4)/4.2+.5)*size;
+        const spot=g.createRadialGradient(cx,cy,0,cx,cy,size*.05);
+        spot.addColorStop(0,'rgba(15,16,14,.8)');spot.addColorStop(1,'rgba(15,16,14,0)');
+        g.fillStyle=spot;g.fillRect(cx-size*.08,cy-size*.08,size*.16,size*.16);
+      }
+      const texture=new CanvasTexture(shade);
+      texture.colorSpace=SRGBColorSpace;
+      extras.push(texture);
+      const floor=new Mesh(new PlaneGeometry(4.6,4.2),new MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,toneMapped:false}));
+      floor.rotation.x=-Math.PI/2;
+      floor.position.set(0,.004,.4);
+      floor.renderOrder=-1;
+      scene.add(floor);
+    }
+    let lastScreen=0, hostWidth=host.clientWidth, hostHeight=host.clientHeight;
+    // Adaptive resolution: if frames run slow for a second, step the pixel ratio down (never up,
+    // so it cannot oscillate). Resets on resize.
+    let ratioCap=1.5, frameSamples=0, frameTime=0;
+    function adaptResolution(now:number){
+      if(software||document.hidden) return;
+      const delta=now-lastFrameAt; lastFrameAt=now;
+      if(delta>100) return; // tab switch or stall, not steady load
+      frameTime+=delta; frameSamples++;
+      if(frameSamples<60) return;
+      const average=frameTime/frameSamples; frameSamples=0; frameTime=0;
+      if(average>21&&ratioCap>.75){ratioCap=Math.max(.75,ratioCap-.25);layout();}
+    }
+    let lastFrameAt=performance.now();
     const raycast=new Raycaster();
     const pointer=new Vector2();
     const announce=(value:boolean)=>{if(moving!==value){moving=value;onOrbit(value);}};
@@ -245,7 +290,8 @@ export async function createScene(
     function layout() {
       const w=host.clientWidth,h=host.clientHeight;
       if(!w||!h) return;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio,w<530?1.25:1.5));
+      hostWidth=w;hostHeight=h;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio,w<530?Math.min(1.25,ratioCap):ratioCap));
       renderer.setSize(w,h,false);
       camera.aspect=w/h;
       camera.updateProjectionMatrix();
@@ -295,30 +341,33 @@ export async function createScene(
           if(p===1) emergeAt=-1;
         }
       }
-      drawScreen(now);
-      feet.forEach((point,index)=>{
-        projected.copy(point).project(camera);
-        machine.style.setProperty(`--foot${index}`,`${(projected.x*.5+.5)*100}% ${(-projected.y*.5+.5)*100}%`);
-      });
+      // The CRT is a 2D canvas uploaded as a texture: 30 redraws a second is plenty and halves uploads.
+      if(now-lastScreen>=32){lastScreen=now;drawScreen(now);}
+      // Invisible HTML hit-areas follow the keys. Move them with transform (no layout), only when
+      // they have actually moved, and not at all while the camera is scrolled or diving in.
+      const keysLive=scroll<.05&&diveAt<0&&emergeAt<0;
       for(const part of pivots.values()){
         const travel=(now-part.time)/85;
         const down=travel<=0||travel>=2 ? 0 : travel<1 ? smooth(travel) : 1-smooth(travel-1);
         part.node.position.y=part.rest-down*.086;
+        if(!keysLive||!part.button) continue;
         part.node.getWorldPosition(projected);
         projected.y+=.15;
         projected.project(camera);
-        part.button?.style.setProperty('--x',`${(projected.x*.5+.5)*100}%`);
-        part.button?.style.setProperty('--y',`${(-projected.y*.5+.5)*100}%`);
+        const x=(projected.x*.5+.5)*hostWidth, y=(-projected.y*.5+.5)*hostHeight;
+        if(Math.abs(x-part.x)>1||Math.abs(y-part.y)>1){
+          part.x=x;part.y=y;
+          part.button.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`;
+        }
       }
       renderer.render(scene,camera);
+      adaptResolution(now);
     }
     function loop(now:number) {
       if(disposed || document.hidden || !inView) {frame=0;return;}
-      // Full frame rate while something is moving; ~30fps when idle, ~15fps on software GPUs.
-      const busy=orbitAt>=0 || diveAt>=0 || emergeAt>=0 || scroll!==scrollTarget || activePointer!==undefined || now-lightAt<650 ||
-        [...pivots.values()].some(part=>now-part.time<170);
-      const gap=software?66:busy?0:32;
-      if(now-lastDraw<gap){frame=requestAnimationFrame(loop);return;}
+      // Full display rate on real GPUs (tilt and bob are always moving, so capping them shows as
+      // judder). Only software renderers, where every frame is expensive, are held to ~15fps.
+      if(software&&now-lastDraw<66){frame=requestAnimationFrame(loop);return;}
       lastDraw=now;
       update(now);
       // Always alive while visible; pauses when hidden/offscreen, and the controller
@@ -370,7 +419,7 @@ export async function createScene(
     onProgress(1);
     host.append(canvas);
     update(performance.now());
-    resize=new ResizeObserver(()=>{layout();if(!frame && inView) update(performance.now());});
+    resize=new ResizeObserver(()=>{ratioCap=1.5;layout();if(!frame && inView) update(performance.now());});
     resize.observe(host);
     visible=new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;resume();});
     visible.observe(host);
@@ -381,7 +430,7 @@ export async function createScene(
       emerge(){diveAt=-1;diveDone=undefined;emergeAt=performance.now();glitchAt=emergeAt;glitchSeed=11+Math.floor(Math.random()*1e6);resume();},
       setScroll(progress,fill){scrollTarget=MathUtils.clamp(progress,0,1);scrollFill=fill;resume();},
       select(project){
-        applyScreen(project);
+        applyScreen(full(project));
         const next=project.atmosphere==='warm'?1:0;
         if(next!==lightTarget){lightFrom=lightMix;lightTarget=next;lightAt=performance.now();}
         resume();

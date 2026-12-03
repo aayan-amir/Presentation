@@ -31,6 +31,7 @@ function mount(page:HTMLElement){
     const destination=['n','pagedown','arrowright'].includes(key)?page.dataset.next:['p','pageup','arrowleft'].includes(key)?page.dataset.prev:undefined;
     if(destination){event.preventDefault();location.assign(destination);}
   });
+  fitToScreen(page);
   let motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
   try{
     const arrival=JSON.parse(sessionStorage.getItem('index-works-arrival')||'null');
@@ -103,3 +104,41 @@ function mount(page:HTMLElement){
 }
 
 
+
+/**
+ * Slide mode: on projector-sized, landscape screens, lay the chapter out at a fixed slide width
+ * and scale it so the whole chapter fits between the header and the footer, with no scrolling,
+ * at any resolution (1366×768 classroom projectors included). Narrow or portrait screens keep
+ * the normal scrolling layout, and so does anything that would need shrinking below 60%.
+ */
+function fitToScreen(page: HTMLElement) {
+  const SLIDE_WIDTH = 1500; // declared here: mount() runs before module-level constants below it
+  const body = page.querySelector<HTMLElement>('.lesson-body');
+  const head = page.querySelector<HTMLElement>('.lesson-head');
+  const foot = page.querySelector<HTMLElement>('.chapter-nav');
+  if (!body) return;
+  const reset = () => {
+    delete page.dataset.slide;
+    for (const name of ['--slide-width', '--slide-scale', '--slide-trim']) page.style.removeProperty(name);
+  };
+  const fit = () => {
+    if (innerWidth < 1000 || innerWidth / innerHeight < 1.2) { reset(); return; }
+    page.dataset.slide = '';
+    page.style.setProperty('--slide-width', `${SLIDE_WIDTH}px`);
+    page.style.setProperty('--slide-scale', '1');
+    page.style.setProperty('--slide-trim', '0px');
+    const natural = body.offsetHeight;
+    const available = innerHeight - (head?.offsetHeight ?? 0) - (foot?.offsetHeight ?? 0) - 8;
+    const scale = Math.min((innerWidth - 32) / SLIDE_WIDTH, available / natural, 1.3);
+    if (scale < .6) { reset(); return; }
+    page.style.setProperty('--slide-scale', scale.toFixed(3));
+    page.style.setProperty('--slide-trim', `${(natural * (scale - 1)).toFixed(1)}px`);
+  };
+  fit();
+  let queued = false;
+  const queue = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; fit(); }); };
+  addEventListener('resize', queue);
+  document.fonts?.ready.then(queue).catch(() => {});
+  // Demo buttons (map, survey) can change the content height; refit when they do.
+  new ResizeObserver(queue).observe(body);
+}

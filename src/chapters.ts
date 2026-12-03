@@ -1,7 +1,8 @@
 import {frameworks, tiers, type Framework} from './frameworks';
 
 type Kind = 'intro' | 'map' | 'framework' | 'survey' | 'choose' | 'refs';
-interface Notes {script: readonly string[]; sources: readonly (readonly [string, string])[]}
+/** script: what you say (it walks the screen); qa: prepared answers, not part of the timed talk. */
+interface Notes {script: readonly string[]; sources: readonly (readonly [string, string])[]; qa?: readonly string[]}
 export interface Chapter {
   slug: string;
   title: string;
@@ -12,6 +13,7 @@ export interface Chapter {
   /** One sentence shown under the title. */
   claim: string;
   atmosphere: 'warm' | 'cool';
+  /** Estimated time on this chapter: spoken script + explaining the screen + transition. */
   seconds: number;
   kind: Kind;
   framework?: Framework;
@@ -25,10 +27,10 @@ const opening: Omit<Chapter, 'index' | 'atmosphere'>[] = [
     claim: 'There is no best framework, only the best fit for what your site mostly does. Let’s find out what each one is good at.',
     notes: {
       script: [
-        'My point today: there is no best framework, only the best fit for what your site mostly does. Keep that in mind on every page.',
-        'Every website is built from the same three things the browser understands: HTML for structure, CSS for looks and JavaScript for behaviour. A framework gives you ready-made answers for the jobs every site has: pages, URLs, data and interactivity.',
-        'One idea you need for the rest of the talk: a page can be built in the browser, on your device, or on the server, a computer somewhere else that sends finished HTML. Fast content sites lean on the server; very interactive apps lean on the browser.',
-        'Frameworks come in two layers. UI frameworks like React build the interactive pieces. Full-stack frameworks like Next.js add pages, servers and data loading around them. We will meet the main ones in both layers, then see which ones developers actually like.',
+        'My point today: there is no best framework, only the best fit for what your site mostly does.',
+        'Every website runs on HTML, CSS and JavaScript. A framework gives you ready-made answers for the jobs every site has: pages, URLs, data and interactivity.',
+        'One idea for the rest of the talk: a page can be built in the browser on your device, or on a server that sends finished HTML. Content sites lean on the server; very interactive apps lean on the browser.',
+        'On the diagram: UI frameworks like React build the interactive pieces, and full-stack frameworks like Next.js add pages, servers and data around them.',
       ],
       sources: [['MDN: Introduction to client-side frameworks', 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Frameworks_libraries/Introduction']],
     },
@@ -60,8 +62,7 @@ const closing: Omit<Chapter, 'index' | 'atmosphere'>[] = [
       script: [
         'These numbers are from the State of JavaScript 2025 survey. Usage means people who have used it. Satisfaction means users who would use it again.',
         'Next.js leads usage by a mile at 59%, but has the lowest satisfaction here. Astro and SvelteKit are used less but loved more.',
-        'So popular is not the same as pleasant. Both numbers matter when you choose.',
-        'One caveat: the people who answer this survey are keen developers who chose to take part, not a random sample, so read it as a strong signal rather than the whole truth.',
+        'So popular is not the same as pleasant. One caveat: people chose to answer this survey, so it is a strong signal rather than the whole truth.',
       ],
       sources: [['State of JavaScript 2025: meta-frameworks', 'https://2025.stateofjs.com/en-US/libraries/meta-frameworks/']],
     },
@@ -83,21 +84,32 @@ const closing: Omit<Chapter, 'index' | 'atmosphere'>[] = [
     claim: 'Every fact in this talk links back to its source. Thank you for listening. Questions?',
     notes: {
       script: [
-        'Thank you. All my sources are on this page, and the code and numbers are on each framework page. Happy to take questions.',
-        'If asked "which should I learn first?": learn plain JavaScript first, then React for jobs or Svelte or Vue for the gentlest start.',
-        'If asked "is jQuery dead?": still on many old sites, but new projects use the browser’s built-in features or a framework instead.',
-        'If asked "why not Express, Django or Laravel?": those are back-end frameworks. This talk covers front-end and full-stack JavaScript frameworks, though htmx shows how they can work together.',
-        'If asked "why trust the survey?": it is self-selected, so I treat it as a signal and pair it with release data from each project’s official blog.',
+        'Thank you. All my sources are on this page. Happy to take questions.',
+      ],
+      qa: [
+        '"Which should I learn first?" Plain JavaScript first, then React for jobs, or Svelte or Vue for the gentlest start.',
+        '"Is jQuery dead?" Still on many old sites, but new projects use the browser’s built-in features or a framework instead.',
+        '"Why not Express, Django or Laravel?" Those are back-end frameworks. This talk covers front-end and full-stack JavaScript frameworks, though htmx shows how they work together.',
+        '"Why trust the survey?" It is self-selected, so I treat it as a signal and pair it with release data from each project’s official blog.',
       ],
       sources: [],
     },
   },
 ];
 
+/** Speaking pace and per-screen allowances used for every timing in the talk (see art/talk_timing.ts). */
+export const WORDS_PER_MINUTE = 140;
+export const SCREEN_SECONDS: Record<Kind, number> = {intro: 10, map: 12, framework: 6, survey: 8, choose: 8, refs: 4};
+export const TRANSITION_SECONDS = 2;
+const timed = (chapter: Omit<Chapter, 'index' | 'atmosphere'>) => {
+  const words = chapter.notes.script.join(' ').split(/\s+/).filter(Boolean).length;
+  return {...chapter, seconds: Math.round(words / WORDS_PER_MINUTE * 60) + SCREEN_SECONDS[chapter.kind] + TRANSITION_SECONDS};
+};
+
 const tierOrder = ['ui', 'fullstack', 'upcoming'];
 const ordered = [...frameworks].sort((a, b) => tierOrder.indexOf(a.tier) - tierOrder.indexOf(b.tier));
 export const chapters: readonly Chapter[] = [...opening, ...ordered.map(fromFramework), ...closing]
-  .map((chapter, index) => ({...chapter, index, atmosphere: index % 2 ? 'cool' : 'warm'}));
+  .map((chapter, index) => ({...timed(chapter), index, atmosphere: index % 2 ? 'cool' : 'warm'}));
 
 export const route = (chapter: Chapter) => `/chapters/${chapter.slug}/`;
 export const home = (chapter: Chapter) => `/?chapter=${chapter.slug}`;

@@ -50,7 +50,7 @@ function label(ctx:Ctx, text:string, x:number, y:number, size:number, color:stri
 
 // 01 · Three layers drop in and stack: platform → UI → framework, then hold, then lift away.
 function stack(ctx:Ctx, p:Palette, t:number) {
-  const k=loop(t,6), names=['WEB PLATFORM','UI COMPONENTS','APP FRAMEWORK'], colors=[p.accent,'#91bde1',p.fg];
+  const k=loop(t,6), names=['WEB PLATFORM','UI FRAMEWORK','FULL-STACK'], colors=[p.accent,'#91bde1',p.fg];
   for(let i=0;i<3;i++){
     const enter=ease((k*6-i*.55)/.7), leave=ease((k*6-5.2)/.6);
     const y=430-i*92 - (1-enter)*260 - leave*30;
@@ -76,12 +76,15 @@ function surveyProgram(ctx:Ctx, p:Palette, t:number) {
 }
 
 // The map · UI frameworks on the left light up their full-stack partners on the right.
+const shortName=(name:string)=>name.split(' (')[0].split(':')[0];
+const mapRight=[...new Set(pairs.flatMap(pair=>pair.stacks.map(stack=>shortName(stack.name))))].slice(0,9);
+const mapLit=pairs.map(pair=>new Set(pair.stacks.map(stack=>shortName(stack.name))));
 function mapProgram(ctx:Ctx, p:Palette, t:number) {
   const active=Math.floor(t/1.5)%pairs.length, k=(t%1.5)/1.5;
-  const right=[...new Set(pairs.flatMap(pair=>pair.stacks.map(s=>s.name.split(' (')[0].split(':')[0])))].slice(0,9);
+  const right=mapRight;
   pairs.forEach((pair,i)=>{const on=i===active, y=180+i*44;
     box(ctx,40,y,200,36,on?p.accent:p.dim,on?'#ff9a5222':undefined); label(ctx,pair.ui,56,y+18,17,on?p.accent:p.dim);});
-  const lit=new Set(pairs[active].stacks.map(s=>s.name.split(' (')[0].split(':')[0]));
+  const lit=mapLit[active];
   right.forEach((name,i)=>{const on=lit.has(name), y=172+i*36;
     label(ctx,(on?'▶ ':'  ')+name,470,y+16,16,on?p.fg:p.dim);
     if(on){const from=[240,198+active*44], to=[460,y+16], e=ease(k*2);
@@ -89,10 +92,17 @@ function mapProgram(ctx:Ctx, p:Palette, t:number) {
 }
 
 // Every framework page · its own code sample types itself, then its survey numbers fill in.
+const codeLines=new Map<string,{lines:string[];total:number}>();
 function frameworkProgram(ctx:Ctx, p:Palette, t:number, chapter:Chapter) {
   const fw=chapter.framework!;
-  const lines=fw.code.split('\n').filter(line=>line.trim()).slice(0,7).map(line=>line.length>40?line.slice(0,39)+'…':line);
-  const total=lines.join('').length, k=loop(t,9), typed=Math.floor(ease(k*1.8)*total);
+  let cached=codeLines.get(fw.slug);
+  if(!cached){
+    const lines=fw.code.split('\n').filter(line=>line.trim()).slice(0,7).map(line=>line.length>40?line.slice(0,39)+'…':line);
+    cached={lines,total:lines.join('').length};
+    codeLines.set(fw.slug,cached);
+  }
+  const {lines,total}=cached;
+  const k=loop(t,9), typed=Math.floor(ease(k*1.8)*total);
   box(ctx,36,150,696,272,p.dim,'#00000040');
   let left=typed;
   lines.forEach((line,i)=>{const shown=line.slice(0,Math.max(0,left)); left-=line.length;
@@ -130,12 +140,20 @@ const programs: Record<string, (ctx:Ctx,p:Palette,t:number)=>void> = {
 };
 
 /** Draw one frame of a chapter's CRT program into the area above the ticker. */
+const vignettes=new WeakMap<Ctx,CanvasGradient>();
+const palettes=new Map<string,Palette>();
 export function drawProgram(ctx:Ctx, chapter:Chapter, total:number, seconds:number, width:number, height:number) {
-  const p=palette(chapter);
+  // Palette and vignette are cached: they never change for a chapter / canvas.
+  let p=palettes.get(chapter.slug);
+  if(!p){p=palette(chapter);palettes.set(chapter.slug,p);}
   ctx.save();
   ctx.fillStyle=p.bg; ctx.fillRect(0,0,width,height);
-  const vignette=ctx.createRadialGradient(width/2,height/2,height*.25,width/2,height/2,height*.85);
-  vignette.addColorStop(0,'rgba(255,255,255,.05)'); vignette.addColorStop(1,'rgba(0,0,0,.45)');
+  let vignette=vignettes.get(ctx);
+  if(!vignette){
+    vignette=ctx.createRadialGradient(width/2,height/2,height*.25,width/2,height/2,height*.85);
+    vignette.addColorStop(0,'rgba(255,255,255,.05)'); vignette.addColorStop(1,'rgba(0,0,0,.45)');
+    vignettes.set(ctx,vignette);
+  }
   header(ctx,p,chapter,seconds,total);
   if(programs[chapter.slug]) programs[chapter.slug](ctx,p,seconds);
   else if(chapter.framework) frameworkProgram(ctx,p,seconds,chapter);

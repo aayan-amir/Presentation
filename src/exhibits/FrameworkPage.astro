@@ -52,16 +52,11 @@ const file = fw.file;
       <div><b class="pixel">{fw.survey.satisfaction}%</b><span>would use it again</span><i style={`--v:${fw.survey.satisfaction}%`}></i></div>
       <small>State of JavaScript 2025 survey</small>
     </div> : <p class="fw-survey-none">Too new for the 2025 survey{fw.slug==='tanstack-start' ? ': it only appeared as a write-in.' : '.'}</p>}
-    <div class="fw-renders" role="list" aria-label="Rendering modes">
-      {allRenders.map(mode => <span role="listitem" class:list={['render', {on: fw.renders.includes(mode)}]} title={renderHelp[mode]}>
-        <span class="sr-only">{fw.renders.includes(mode) ? 'Supports' : 'Does not focus on'}</span> {mode}
-      </span>)}
-    </div>
-    <ul class="fw-render-key">{fw.renders.map(mode => <li><b class="pixel">{mode}</b> {renderHelp[mode]}</li>)}</ul>
+    <ul class="fw-render-key" aria-label="How it renders pages">{allRenders.filter(mode => fw.renders.includes(mode)).map(mode => <li><b class="render on pixel">{mode}</b> {renderHelp[mode]}</li>)}</ul>
   </div>
-</section>
-<section class="fw-fit" aria-label="When to use it">
-  <div class="fit fit--yes"><h2 class="pixel">Use it when</h2><ul>{fw.useWhen.map(item => <li>{item}</li>)}</ul></div>
-  <div class="fit fit--no"><h2 class="pixel">Think twice when</h2><ul>{fw.skipWhen.map(item => <li>{item}</li>)}</ul></div>
-  <aside class="fw-fact"><strong class="pixel">Did you know?</strong><p>{fw.fact}</p></aside>
+  <div class="fw-side" aria-label="When to use it">
+    <div class="fit fit--yes"><h2 class="pixel">Use it when</h2><ul>{fw.useWhen.map(item => <li>{item}</li>)}</ul></div>
+    <div class="fit fit--no"><h2 class="pixel">Think twice when</h2><ul>{fw.skipWhen.map(item => <li>{item}</li>)}</ul></div>
+    <aside class="fw-fact"><strong class="pixel">Did you know?</strong><p>{fw.fact}</p></aside>
+  </div>
 </section>

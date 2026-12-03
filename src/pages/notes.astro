@@ -2,21 +2,22 @@
 // Speaker notes for printing or a second screen, so the script never appears on the projected page.
 import Layout from '../layouts/Layout.astro';
 import {chapters, route} from '../chapters';
-const total = chapters.reduce((sum, chapter) => sum + chapter.seconds, 0);
+const total = 20 + chapters.reduce((sum, chapter) => sum + chapter.seconds, 0); // + opening on the terminal
 const minutes = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-let running = 0;
+let running = 20; // the talk opens on the terminal
 const timeline = chapters.map(chapter => {const start = running; running += chapter.seconds; return start;});
 ---
 <Layout title="Speaker notes — Modern Web Frameworks" description="Printable speaker notes and timings for the Modern Web Frameworks talk.">
   <main class="notes">
     <header>
       <h1 class="pixel">Modern Web Frameworks · speaker notes</h1>
-      <p>{chapters.length} chapters · about {Math.round(total / 60)} minutes · keys: ←/→ change chapter, PageDown/PageUp scroll then change chapter (clickers), Esc returns to the terminal, S opens this page. Keep it open on your laptop: it follows along as you change chapters.</p>
+      <p>{chapters.length} chapters · about {(total / 60).toFixed(1)} minutes with every screen shown (timings assume ~140 words a minute) · keys: ←/→ change chapter, PageDown/PageUp scroll then change chapter (clickers), Esc returns to the terminal, S opens this page. Keep it open on your laptop: it follows along as you change chapters.</p>
     </header>
     {chapters.map((chapter, i) => <article id={chapter.slug}>
       <h2><span class="pixel">{String(i + 1).padStart(2, '0')} · {minutes(timeline[i])}</span> <a href={route(chapter)}>{chapter.title}</a> <small>~{chapter.seconds}s</small></h2>
       <p class="say"><b>On screen:</b> {chapter.claim}</p>
       <ol>{chapter.notes.script.map(line => <li>{line}</li>)}</ol>
+      {chapter.notes.qa && <div class="qa"><b>Prepared answers (not part of the timed talk)</b><ul>{chapter.notes.qa.map(line => <li>{line}</li>)}</ul></div>}
       {chapter.notes.sources.length > 0 && <p class="src">Sources: {chapter.notes.sources.map(([title, link], j) => <>{j > 0 && ' · '}<a href={link}>{title}</a></>)}</p>}
     </article>)}
   </main>
@@ -39,5 +40,7 @@ const timeline = chapters.map(chapter => {const start = running; running += chap
   ol{margin:0;padding-left:20px}
   li{margin:4px 0}
   .src{font-size:13px;color:var(--color-muted);margin-top:6px}
+  .qa{margin-top:10px;padding:10px 14px;background:var(--color-surface-2);border-radius:8px;font-size:14px}
+  .qa ul{margin:6px 0 0;padding-left:18px}
   @media print{a{text-decoration:none;color:inherit}.notes{padding:0}}
 </style>

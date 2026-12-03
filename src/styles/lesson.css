@@ -56,5 +56,16 @@
 [data-stream] .claim{animation:rise-in .5s var(--ease-out-expo) both;animation-delay:calc(160ms + var(--words) * 70ms)}
 [data-stream] .experiment{animation:rise-in .7s var(--ease-out-expo) both;animation-delay:calc(260ms + var(--words) * 70ms)}
 [data-stream] .lesson-head,[data-stream] .chapter-nav{animation:rise-in .5s var(--ease-out-expo) both}
-.notes-hint{margin-top:24px;font-size:12px;color:var(--color-muted)}
+.notes-hint{margin-top:24px;font-size:11px;color:var(--color-muted);opacity:.7}
 .notes-hint kbd{font:inherit;padding:1px 6px;border-radius:4px;background:var(--color-surface-2);color:var(--color-ink)}
+
+/* ---- Slide mode (projector-sized screens): lay the chapter out at a fixed slide width and
+   scale it to fit the window, so every screen is fully visible without scrolling. lesson.ts
+   computes --slide-scale; phones and narrow windows keep the normal scrolling layout. ---- */
+.lesson[data-slide] .lesson-body{width:var(--slide-width);max-width:none;transform:scale(var(--slide-scale,1));transform-origin:top center;
+  margin-left:calc(50% - var(--slide-width) / 2);margin-right:0;margin-bottom:var(--slide-trim,0px);padding:20px 48px 12px}
+.lesson[data-slide]{padding-bottom:0;overflow-x:hidden}
+.lesson[data-slide] .lead{gap:8px;margin-bottom:18px}
+.lesson[data-slide] .lead h1{font-size:64px}
+.lesson[data-slide] .claim{font-size:22px;max-width:60ch}
+.lesson[data-slide] .notes-hint{margin-top:12px}
