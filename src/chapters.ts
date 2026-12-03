@@ -54,7 +54,8 @@ const fromFramework = (fw: Framework, _: number, all: readonly Framework[]): Omi
   const group = all.filter(other => other.tier === fw.tier);
   const position = `${group.indexOf(fw) + 1}/${group.length}`;
   return {
-  slug: fw.slug, title: fw.name, discipline: `${tiers[fw.tier].label} ${position} · ${fw.kindLabel ? fw.kindLabel + ' · ' : ''}${fw.tagline}`, screen: fw.name.toUpperCase(),
+  slug: fw.slug, title: fw.name, // A library like htmx is counted in the UI run but not called a framework; its badge says what it is.
+  discipline: `${fw.kindLabel ? 'UI layer' : tiers[fw.tier].label} ${position} · ${fw.tagline}`, screen: fw.name.toUpperCase(),
   claim: fw.bigIdea, kind: 'framework', framework: fw, seconds: 50, notes: {script: fw.script, sources: fw.sources},
   };
 };

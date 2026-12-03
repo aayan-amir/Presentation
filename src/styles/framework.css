@@ -233,3 +233,7 @@ a.map-stack:hover,a.map-ui:hover{outline:2px solid var(--color-accent)}
 .lesson[data-slide] .fw-code pre{font-size:18px}
 .lesson[data-slide] .fw-facts{gap:12px}
 .lesson[data-slide] .fw-code pre{font-size:20px}
+/* Wrapped "By" / "Now" values stay in their column */
+.fw-line{display:grid;grid-template-columns:68px 1fr;gap:0 6px;align-items:baseline}
+.fw-line span{min-width:0}
+.lesson[data-slide] .fw-line{grid-template-columns:96px 1fr}
