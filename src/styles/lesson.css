@@ -69,3 +69,8 @@
 .lesson[data-slide] .lead h1{font-size:64px}
 .lesson[data-slide] .claim{font-size:22px;max-width:60ch}
 .lesson[data-slide] .notes-hint{margin-top:12px}
+/* Slide mode: title and claim side by side to leave height for the content */
+.lesson[data-slide] .lead{grid-template-columns:minmax(0,auto) minmax(0,1fr);column-gap:48px;align-items:end;margin-bottom:16px}
+.lesson[data-slide] .lead .eyebrow{grid-column:1/-1}
+.lesson[data-slide] .lead h1{max-width:13ch}
+.lesson[data-slide] .claim{max-width:none;padding-bottom:6px}

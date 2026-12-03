@@ -34,14 +34,14 @@ test(`all ${chapters.length} chapters form a continuous presentation`, async({pa
   await expect(page.locator('.refs')).toContainText('13,002 respondents');
   await page.keyboard.press('PageUp');
   await expect(page.getByRole('heading',{level:1})).toHaveText('Pick a stack');
-  await page.getByRole('button',{name:'React app'}).click();
-  await expect(page.getByRole('heading',{name:'Start with Next.js'})).toBeVisible();
+  await expect(page.locator('.pick-row')).toHaveCount(8);
+  await expect(page.getByText('What should I learn first?')).toBeVisible();
   await page.getByRole('heading',{level:1}).click();
   await page.keyboard.press('p');
   await expect(page.getByRole('heading',{level:1})).toHaveText('Usage vs satisfaction');
 });
 
-test('framework menu, map and survey are interactive', async({page})=>{
+test('framework menu works; map and survey make their point without clicks', async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/');
   await page.getByText('Frameworks',{exact:true}).click();
@@ -49,14 +49,15 @@ test('framework menu, map and survey are interactive', async({page})=>{
   await expect(page).toHaveURL(/\/chapters\/tanstack-start\/$/);
   await expect(page.getByText('Too new for the 2025 survey')).toBeVisible();
   await page.goto('/chapters/the-map/');
-  await page.getByRole('button',{name:'Svelte',exact:true}).click();
-  await expect(page.locator('.atlas-map')).toHaveAttribute('data-active','3');
-  await expect(page.getByRole('heading',{name:'Svelte →'})).toBeVisible();
+  // Every pair is visible at once: no clicking needed while presenting.
+  await expect(page.locator('.map-row')).toHaveCount(7);
+  await expect(page.locator('.map-row',{hasText:'Svelte'})).toContainText('SvelteKit');
   await page.goto('/chapters/usage-and-satisfaction/');
-  await expect(page.locator('[data-chart="usage"]')).toContainText('59%');
-  await page.getByRole('button',{name:'Satisfaction'}).click();
-  await expect(page.locator('[data-chart="satisfaction"]')).toContainText('55%');
-  await expect(page.locator('[data-chart="usage"]')).toBeHidden();
+  // Usage and satisfaction side by side, sorted by usage: Next.js first, Astro the most loved.
+  await expect(page.locator('.survey-row').first()).toContainText('Next.js');
+  await expect(page.locator('.survey-row').first()).toContainText('59%');
+  await expect(page.locator('.survey-row').first()).toContainText('55%');
+  await expect(page.locator('.survey-row',{hasText:'Astro'})).toContainText('94%');
 });
 
 test('every framework page shows its own code sample',async({page})=>{

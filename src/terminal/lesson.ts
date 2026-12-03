@@ -112,7 +112,10 @@ function mount(page:HTMLElement){
  * the normal scrolling layout, and so does anything that would need shrinking below 60%.
  */
 function fitToScreen(page: HTMLElement) {
-  const SLIDE_WIDTH = 1500; // declared here: mount() runs before module-level constants below it
+  // Declared here: mount() runs before module-level constants below it.
+  // Every chapter is scaled as if it were SLIDE_HEIGHT tall, so titles and panels sit in the same
+  // place on every slide; only a chapter taller than that is scaled down further.
+  const SLIDE_WIDTH = 1500, SLIDE_HEIGHT = 890;
   const body = page.querySelector<HTMLElement>('.lesson-body');
   const head = page.querySelector<HTMLElement>('.lesson-head');
   const foot = page.querySelector<HTMLElement>('.chapter-nav');
@@ -129,7 +132,8 @@ function fitToScreen(page: HTMLElement) {
     page.style.setProperty('--slide-trim', '0px');
     const natural = body.offsetHeight;
     const available = innerHeight - (head?.offsetHeight ?? 0) - (foot?.offsetHeight ?? 0) - 8;
-    const scale = Math.min((innerWidth - 32) / SLIDE_WIDTH, available / natural, 1.3);
+    const scale = Math.min((innerWidth - 32) / SLIDE_WIDTH, available / Math.max(natural, SLIDE_HEIGHT), 1.3);
+    page.dataset.slideHeight = String(natural);
     if (scale < .6) { reset(); return; }
     page.style.setProperty('--slide-scale', scale.toFixed(3));
     page.style.setProperty('--slide-trim', `${(natural * (scale - 1)).toFixed(1)}px`);

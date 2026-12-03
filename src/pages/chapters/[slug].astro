@@ -5,6 +5,8 @@ import FrameworkMap from '../../exhibits/FrameworkMap.astro';
 import FrameworkPage from '../../exhibits/FrameworkPage.astro';
 import Survey from '../../exhibits/Survey.astro';
 import References from '../../exhibits/References.astro';
+import Vocabulary from '../../exhibits/Vocabulary.astro';
+import PickStack from '../../exhibits/PickStack.astro';
 import {chapters, frameworkGroups, route, home} from '../../chapters';
 import '../../styles/lesson.css';
 import '../../styles/atlas.css';
@@ -35,10 +37,11 @@ const builtOnHref = framework?.builtOn && uiSlugs[framework.builtOn] ? `/chapter
         <p class="claim">{chapter.claim}</p>
       </section>
       {chapter.kind==='intro' && <FrameworkAtlas kind="stack" />}
+      {chapter.kind==='intro' && <Vocabulary />}
       {chapter.kind==='map' && <FrameworkMap />}
       {framework && <FrameworkPage fw={framework} builtOnHref={builtOnHref} />}
       {chapter.kind==='survey' && <Survey />}
-      {chapter.kind==='choose' && <FrameworkAtlas kind="choose" />}
+      {chapter.kind==='choose' && <PickStack />}
       {chapter.kind==='refs' && <References />}
       <p class="notes-hint pixel">Speaker notes: press <kbd>S</kbd> to open them in a separate window · <a href={`/notes/#${slug}`}>notes page</a></p>
     </div>

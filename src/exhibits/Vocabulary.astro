@@ -1,0 +1,16 @@
+---
+// Chapter 1: the rendering words used on every framework page, defined once in plain English.
+const terms = [
+  ['CSR', 'Client-side rendering', 'The browser builds the page with JavaScript.'],
+  ['SSR', 'Server-side rendering', 'A server builds the page fresh for each visit.'],
+  ['SSG', 'Static generation', 'Pages are built once, ahead of time.'],
+  ['Islands', 'HTML first', 'Plain HTML, with JavaScript only in small interactive spots.'],
+  ['Hydration', 'Waking the page up', 'The browser re-runs components to make server HTML clickable.'],
+] as const;
+---
+<section class="vocab" aria-label="How pages get built">
+  <h2 class="pixel">How pages get built: the words you will see on every page</h2>
+  <dl>
+    {terms.map(([term, name, meaning]) => <div><dt><b class="render on pixel">{term}</b> {name}</dt><dd>{meaning}</dd></div>)}
+  </dl>
+</section>

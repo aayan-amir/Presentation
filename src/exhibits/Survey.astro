@@ -1,26 +1,28 @@
 ---
+// Chapter 17: usage and satisfaction side by side, sorted by usage, so the point ("the most used
+// is not the most loved") is on screen without clicking anything.
 import survey from '../survey.json';
-const measures=[
-  {key:'usage',title:'Usage',description:'Share of respondents who have used the framework.'},
-  {key:'satisfaction',title:'Satisfaction',description:'Share of people who used the framework and would use it again.'},
-] as const;
+const rows = [...survey.rows].sort((a, b) => b.usage - a.usage);
+const highlight = new Set(['Next.js', 'Astro']);
 ---
-<section class="experiment survey" data-survey>
-  <p class="mono eyebrow">State of JavaScript {survey.year} · Selected meta-frameworks</p>
-  <div class="survey-controls" role="group" aria-label="Survey measure">
-    {measures.map((metric,index)=><button data-metric={metric.key} aria-pressed={index===0}>{metric.title}</button>)}
+<section class="experiment survey" data-survey aria-label={`State of JavaScript ${survey.year}: usage and satisfaction`}>
+  <div class="survey-legend pixel" aria-hidden="true">
+    <span class="key key--usage">Have used it</span>
+    <span class="key key--sat">Would use it again</span>
+    <span class="survey-source">State of JavaScript {survey.year} · {survey.totalRespondents.toLocaleString('en-US')} responses · sorted by usage</span>
   </div>
-  {measures.map((metric,index)=><div data-chart={metric.key} hidden={index!==0}>
-    <p>{metric.description}</p>
-    <div class="survey-scale mono" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
-    {survey.rows.map(row=><div class="row"><b>{row.name}</b><i style={`--rate:${row[metric.key]}%`} aria-hidden="true"></i><span>{row[metric.key]}%</span></div>)}
+  {rows.map((row, i) => <div class:list={['survey-row', {hot: highlight.has(row.name)}]} style={`--i:${i}`}>
+    <b class="pixel">{row.name}</b>
+    <div class="bars">
+      <div class="bar bar--usage" style={`--v:${row.usage}%`}><i></i><span>{row.usage}%</span></div>
+      <div class="bar bar--sat" style={`--v:${row.satisfaction}%`}><i></i><span>{row.satisfaction}%</span></div>
+    </div>
   </div>)}
-  <p class="experiment-note">The {survey.year} survey received {survey.totalRespondents.toLocaleString('en-US')} responses overall. The two measures describe different groups, and respondents chose to take part, so they are not a random sample of all developers.</p>
+  <p class="experiment-note">Respondents chose to take part, so they are not a random sample of all developers. <a href={survey.source}>Published results ↗</a></p>
   <details>
     <summary>View data table</summary>
-    <table><thead><tr><th scope="col">Framework</th><th scope="col">Usage</th><th scope="col">Satisfaction</th></tr></thead>
-      <tbody>{survey.rows.map(row=><tr><th scope="row">{row.name}</th><td>{row.usage}%</td><td>{row.satisfaction}%</td></tr>)}</tbody>
+    <table><thead><tr><th scope="col">Framework</th><th scope="col">Have used it</th><th scope="col">Would use it again</th></tr></thead>
+      <tbody>{rows.map(row => <tr><th scope="row">{row.name}</th><td>{row.usage}%</td><td>{row.satisfaction}%</td></tr>)}</tbody>
     </table>
   </details>
-  <p class="experiment-note"><a href={survey.source}>Published survey results ↗</a></p>
 </section>

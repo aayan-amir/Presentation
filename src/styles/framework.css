@@ -124,3 +124,103 @@
 .map{grid-template-columns:.8fr 40px 1.4fr}
 
 .atlas-map .atlas-copy h2{font-size:34px}
+
+/* ---- Teacher review: fewer items per framework page, sized for the back row ---- */
+.fw-line{font-size:15px;line-height:1.35;color:var(--color-ink-2)}
+.fw-line span{display:inline-block;min-width:68px;font:12px var(--font-pixel);color:var(--color-muted)}
+.fw-renders{margin-top:auto;display:flex;flex-wrap:wrap;gap:6px}
+/* Slide mode: the slide is 1500px wide and scaled ~0.7–1.2, so these sizes stay ≥16px on a 1366×768 projector */
+.lesson[data-slide] .fw-code pre{font-size:19px}
+.lesson[data-slide] .fw-code figcaption{font-size:19px}
+.lesson[data-slide] .fw-tier{font-size:16px;padding:8px 12px}
+.lesson[data-slide] .fw-survey b{font-size:60px}
+.lesson[data-slide] .fw-survey span{font-size:18px}
+.lesson[data-slide] .fw-survey i{height:9px}
+.lesson[data-slide] .fw-survey small{font-size:15px}
+.lesson[data-slide] .fw-line{font-size:21px}
+.lesson[data-slide] .fw-line span{font-size:16px;min-width:96px}
+.lesson[data-slide] .render{font-size:17px;padding:8px 12px}
+.lesson[data-slide] .fit h2,.lesson[data-slide] .fw-fact strong{font-size:22px}
+.lesson[data-slide] .fit li{font-size:22px;grid-template-columns:26px 1fr}
+.lesson[data-slide] .fw-fact p{font-size:22px}
+.lesson[data-slide] .fw-side .fit,.lesson[data-slide] .fw-side .fw-fact{padding:18px 22px}
+.lesson[data-slide] .claim{font-size:26px}
+.lesson[data-slide] .eyebrow{font-size:16px}
+
+/* Chapter 1 vocabulary row */
+.vocab{margin-top:12px;padding:16px 20px;border-radius:var(--radius-panel);background:var(--color-paper);border:1px solid var(--color-line)}
+.vocab h2{font-size:15px;font-weight:400;color:var(--color-muted);margin:0 0 12px}
+.vocab dl{margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.vocab dt{font-size:14px;font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.vocab dd{margin:6px 0 0;font-size:14px;line-height:1.35;color:var(--color-ink-2)}
+.lesson[data-slide] .vocab h2{font-size:18px}
+.lesson[data-slide] .vocab dt,.lesson[data-slide] .vocab dd{font-size:19px}
+[data-stream] .vocab{animation:rise-in .6s var(--ease-out-expo) both;animation-delay:.9s}
+@media(max-width:860px){.vocab dl{grid-template-columns:1fr 1fr}}
+
+/* Chapter 2: static map, all pairs visible */
+.map-static{display:grid;gap:8px;padding:18px 22px;border-radius:var(--radius-panel);background:var(--color-paper);border:1px solid var(--color-line)}
+.map-heads,.map-row{display:grid;grid-template-columns:220px 40px 1fr;align-items:center;gap:10px}
+.map-heads{font-size:13px;color:var(--color-muted)}
+.map-row{padding:6px 0;border-top:1px solid var(--color-line)}
+.map-ui{justify-self:start;padding:8px 14px;border-radius:var(--radius-chip);background:var(--color-ink);color:#fff;text-decoration:none;font-size:18px}
+.map-arrow{color:var(--color-accent);font-size:22px;text-align:center}
+.map-stacks{display:flex;flex-wrap:wrap;gap:8px}
+.map-stack{padding:8px 14px;border-radius:var(--radius-chip);background:var(--color-surface-2);color:var(--color-ink);text-decoration:none;font-size:17px}
+.map-stack--plain{color:var(--color-ink-2)}
+a.map-stack:hover,a.map-ui:hover{outline:2px solid var(--color-accent)}
+.lesson[data-slide] .map-ui{font-size:22px}
+.lesson[data-slide] .map-stack{font-size:21px}
+.lesson[data-slide] .map-heads{font-size:16px}
+.lesson[data-slide] :is(.map-heads,.map-row){grid-template-columns:260px 48px 1fr}
+[data-stream] .map-row{animation:rise-in .5s var(--ease-out-expo) both;animation-delay:calc(.45s + var(--i) * 70ms)}
+@media(max-width:700px){.map-heads{display:none}.map-row{grid-template-columns:1fr}.map-arrow{display:none}}
+
+/* Chapter 17: side-by-side survey bars */
+.survey-legend{display:flex;flex-wrap:wrap;gap:16px;align-items:center;font-size:14px;margin-bottom:12px}
+.survey-legend .key::before{content:"";display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:8px;vertical-align:-2px}
+.key--usage::before{background:#7fa6d9}.key--sat::before{background:var(--color-accent)}
+.survey-source{color:var(--color-muted);margin-left:auto}
+.survey-row{display:grid;grid-template-columns:170px 1fr;align-items:center;gap:14px;padding:8px 0;border-top:1px solid var(--line)}
+.survey-row>b{font-size:18px;font-weight:400}
+.survey-row.hot>b{font-size:24px;color:var(--color-ink)}
+.survey-row.hot{background:linear-gradient(90deg,#ff702112,transparent 60%)}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:1fr 56px;gap:10px;align-items:center}
+.bar i{height:14px;border-radius:7px;background:linear-gradient(90deg,var(--c) var(--v),#0a0a0a10 var(--v))}
+.bar span{font:15px var(--font-pixel)}
+.bar--usage{--c:#7fa6d9}.bar--sat{--c:var(--color-accent)}
+.survey-row.hot .bar i{height:18px}
+.survey-row.hot .bar span{font-size:18px}
+.lesson[data-slide] .survey-legend{font-size:18px}
+.lesson[data-slide] .survey-row>b{font-size:22px}
+.lesson[data-slide] .survey-row.hot>b{font-size:30px}
+.lesson[data-slide] .bar span{font-size:19px}
+.lesson[data-slide] .survey-row.hot .bar span{font-size:22px}
+.lesson[data-slide] .experiment-note{font-size:17px}
+[data-stream] .survey-row{animation:rise-in .5s var(--ease-out-expo) both;animation-delay:calc(.5s + var(--i) * 80ms)}
+[data-stream] .bar i{animation:bar-grow 1s var(--ease-out-expo) both;animation-delay:calc(.7s + var(--i) * 80ms);transform-origin:left}
+
+/* Chapter 18: pick-a-stack table */
+.pick{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px}
+.pick-table{padding:16px 22px;border-radius:var(--radius-panel);background:var(--color-paper);border:1px solid var(--color-line)}
+.pick-row{display:grid;grid-template-columns:1fr 200px;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--color-line);font-size:17px}
+.pick-head{border-top:0;font-size:13px;color:var(--color-muted);padding-top:0}
+.pick-choice{justify-self:start;padding:6px 12px;border-radius:var(--radius-chip);background:var(--color-ink);color:#fff;text-decoration:none}
+.pick-learn{padding:20px 22px;border-radius:var(--radius-panel);background:var(--color-accent);color:#fff;align-self:start}
+.pick-learn strong{display:block;font-size:20px;font-weight:400;margin-bottom:12px}
+.pick-learn ol{margin:0;padding-left:22px;display:grid;gap:10px;font-size:17px;line-height:1.35}
+.lesson[data-slide] .pick-row{font-size:22px}
+.lesson[data-slide] .pick-head{font-size:16px}
+.lesson[data-slide] .pick-learn strong{font-size:26px}
+.lesson[data-slide] .pick-learn ol{font-size:22px}
+[data-stream] .pick-row{animation:rise-in .5s var(--ease-out-expo) both;animation-delay:calc(.45s + var(--i) * 60ms)}
+[data-stream] .pick-learn{animation:rise-in .6s var(--ease-out-expo) both;animation-delay:.9s}
+@media(max-width:860px){.pick{grid-template-columns:1fr}.pick-row{grid-template-columns:1fr auto}}
+.lesson[data-slide] .fw-code pre{line-height:1.45;padding:22px 26px}
+/* Projector sizes for the remaining small text (intro tabs, references) */
+.lesson[data-slide] .atlas-controls button{font-size:17px;padding:9px 14px}
+.lesson[data-slide] .atlas-copy p{font-size:20px}
+.lesson[data-slide] .refs-group ul{font-size:18px}
+.lesson[data-slide] .refs-chapter{font-size:15px}
+.lesson[data-slide] .refs-foot{font-size:17px}

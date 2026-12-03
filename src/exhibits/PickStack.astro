@@ -1,0 +1,30 @@
+---
+// Chapter 18: every situation and its pick on one screen (no clicking while presenting), plus the
+// question students always ask: what should I learn first?
+const picks = [
+  ['Content site: blog, docs, portfolio', 'Astro', 'astro'],
+  ['React app with lots of data', 'Next.js', 'next-js'],
+  ['Type-safe React, state in the URL', 'TanStack Start', 'tanstack-start'],
+  ['You like Vue', 'Nuxt', 'nuxt'],
+  ['You like Svelte', 'SvelteKit', 'sveltekit'],
+  ['Big team, long-lived app', 'Angular', 'angular'],
+  ['Backend in Python, Go or PHP', 'htmx', 'htmx'],
+] as const;
+---
+<section class="experiment pick" aria-label="Pick a stack">
+  <div class="pick-table" role="table" aria-label="Situation and pick">
+    <div class="pick-row pick-head pixel" role="row"><span role="columnheader">If your project is…</span><span role="columnheader">start with</span></div>
+    {picks.map(([situation, pick, slug], i) => <div class="pick-row" role="row" style={`--i:${i}`}>
+      <span role="cell">{situation}</span>
+      <a role="cell" class="pick-choice pixel" href={`/chapters/${slug}/`}>{pick}</a>
+    </div>)}
+  </div>
+  <aside class="pick-learn">
+    <strong class="pixel">What should I learn first?</strong>
+    <ol>
+      <li>HTML, CSS and plain JavaScript</li>
+      <li>One UI framework: React for jobs, Vue or Svelte for the gentlest start</li>
+      <li>Then its full-stack partner from the map</li>
+    </ol>
+  </aside>
+</section>

@@ -54,8 +54,9 @@ export const frameworks: readonly Framework[] = [
     codeLang: 'jsx', codeNote: 'State lives in a hook. Calling setCount re-runs the function and React updates only what changed.',
     code: `function Counter() {
   const [count, setCount] = useState(0);
+  const add = () => setCount(count + 1);
   return (
-    <button onClick={() => setCount(count + 1)}>
+    <button onClick={add}>
       Clicked {count}
     </button>
   );
@@ -64,9 +65,9 @@ export const frameworks: readonly Framework[] = [
     skipWhen: ['The site is mostly static content', 'You want the smallest possible JavaScript bundle'],
     fact: 'React on its own does not do routing or data loading. That is why Next.js, React Router and TanStack Start exist.',
     script: [
-      "React, from Meta in 2013, is still the default choice for most companies. The idea: you describe what the screen should look like, and React works out what to change.",
-      "Look at the code: the state lives in useState, and every click re-runs this function. Remember this counter, because you will see it six more times.",
-      "85% of developers have used React and 72% would again. Pick it for the biggest ecosystem and job market; think twice for a mostly static site.",
+      "React, from Meta, is still the default choice for most companies. You describe what the screen should look like, and React works out what to change.",
+      "In the code, state lives in useState and every click re-runs the function. You will see this counter six more times.",
+      "85% have used it, 72% would again: the biggest ecosystem and job market.",
     ],
     sources: [['React docs', 'https://react.dev/learn'], ['React 19.3 release', 'https://react.dev/blog/2026/09/09/react-19-3'], ['React Compiler 1.0', 'https://react.dev/blog/2025/10/07/react-compiler-1']],
   },
@@ -84,15 +85,17 @@ const count = ref(0)
 </script>
 
 <template>
-  <button @click="count++">Clicked {{ count }}</button>
+  <button @click="count++">
+    Clicked {{ count }}
+  </button>
 </template>`,
     useWhen: ['You like templates that look like HTML', 'You want a gentle learning curve', 'You want official router and state libraries'],
     skipWhen: ['You need the React-only ecosystem', 'Hiring in your area is React-heavy'],
     fact: 'Vue is independent and community-funded. It is not backed by a big tech company the way React and Angular are.',
     script: [
-      "Vue is the independent one, built by Evan You and its community. It feels like HTML with superpowers.",
-      "In the code, the template reads like normal HTML, and count plus plus just works because count is reactive.",
-      "It is very well liked: 84% of its users would use it again. Great for a gentle start, and Nuxt adds the full-stack layer.",
+      "Vue is the independent one, built by Evan You and its community: HTML with superpowers.",
+      "The template reads like normal HTML, and count plus plus just works because count is reactive.",
+      "84% of its users would use it again. Nuxt adds the full-stack layer.",
     ],
     sources: [['Vue docs', 'https://vuejs.org/guide/introduction.html'], ['Vue 3.6 RC notes', 'https://github.com/vuejs/core/releases']],
   },
@@ -107,20 +110,23 @@ const count = ref(0)
     code: `@Component({
   selector: 'app-counter',
   template: \`
-    <button (click)="count.update(n => n + 1)">
+    <button (click)="add()">
       Clicked {{ count() }}
     </button>\`,
 })
 export class Counter {
   count = signal(0);
+  add() {
+    this.count.update(n => n + 1);
+  }
 }`,
     useWhen: ['Large teams and long-lived enterprise apps', 'You want one official answer for everything', 'You like TypeScript classes and structure'],
     skipWhen: ['Small or quick projects', 'Content sites and blogs'],
     fact: 'Angular has quietly reinvented itself: new apps track changes with signals, which makes them faster and easier to debug than older Angular.',
     script: [
-      "Angular is Google’s all-in-one platform: the router, forms, HTTP client and testing all come in one box.",
-      "The code is a TypeScript class. The count is a signal: you read it with count() and change it with update.",
-      "Usage and satisfaction are both 48%. It shines for big teams and long-lived apps, and is overkill for small projects.",
+      "Angular is Google’s all-in-one platform: router, forms, HTTP and testing in one box.",
+      "The counter is a class, and count is a signal: a value that updates exactly what uses it.",
+      "Usage and satisfaction are both 48%. Great for big teams, overkill for small projects.",
     ],
     sources: [['Angular docs', 'https://angular.dev/overview'], ['Angular v22 event page', 'https://angular.dev/events/v22']],
   },
@@ -143,9 +149,9 @@ export class Counter {
     skipWhen: ['You need a huge third-party component market', 'Your team is already invested in React'],
     fact: 'Rich Harris created Svelte while building interactive news graphics, where small, fast pages matter.',
     script: [
-      "Svelte does most of its work at build time, so the browser gets small, fast updates and only a tiny runtime.",
-      "This is the shortest counter on the list: mark a value with dollar-state and just assign to it.",
-      "Only 27% have used it, but 86% would again. Pick it for small, fast sites; the catch is a smaller ecosystem.",
+      "Svelte does most of its work at build time, so the browser gets small, fast updates.",
+      "This is the shortest counter here: mark a value with dollar-state and just assign to it.",
+      "Only 27% have used it, but 86% would again. The catch is a smaller ecosystem.",
     ],
     sources: [['Svelte docs', 'https://svelte.dev/docs/svelte/overview'], ['What are runes?', 'https://svelte.dev/blog/runes']],
   },
@@ -158,9 +164,12 @@ export class Counter {
     renders: ['CSR', 'SSR', 'Streaming'],
     codeLang: 'jsx', codeNote: 'Looks like React, behaves differently: count() is a signal read, and the function never runs again.',
     code: `function Counter() {
-  const [count, setCount] = createSignal(0);
+  const [count, setCount] =
+    createSignal(0);
+  const add = () =>
+    setCount(count() + 1);
   return (
-    <button onClick={() => setCount(count() + 1)}>
+    <button onClick={add}>
       Clicked {count()}
     </button>
   );
@@ -169,9 +178,9 @@ export class Counter {
     skipWhen: ['You need lots of ready-made components', 'Mainstream hiring matters most'],
     fact: 'Solid helped popularise "signals" (values that notify exactly what depends on them). Angular and Qwik now build on them too.',
     script: [
-      "Solid looks like React but works differently: the component function runs only once.",
-      "In the code, count with brackets is a signal read, so when it changes only that one piece of text updates. No re-render.",
-      "It has the highest satisfaction of any UI framework here, 89%, and version 2.0 shipped just weeks ago.",
+      "Solid looks like React, but the component runs only once.",
+      "count with brackets reads a signal, so when it changes only that bit of text updates. No re-render.",
+      "It has the highest satisfaction of any UI framework here, 89%, and 2.0 shipped weeks ago.",
     ],
     sources: [['Solid docs', 'https://docs.solidjs.com/'], ['Solid release notes', 'https://github.com/solidjs/solid/releases']],
   },
@@ -183,22 +192,24 @@ export class Counter {
     reactivity: 'React, split into server and browser components',
     renders: ['SSR', 'SSG', 'Streaming', 'Server components'],
     codeLang: 'tsx', codeNote: 'This component runs on the server: it can await the database directly, and no data-fetching code ships to the browser.',
-    code: `// app/missions/page.tsx: runs on the server
+    code: `// Runs on the server, not the browser
 export default async function Page() {
-  const missions = await db.mission.findMany();
+  const list = await db.getMissions();
   return (
     <ul>
-      {missions.map(m => <li key={m.id}>{m.name}</li>)}
+      {list.map(m => (
+        <li key={m.id}>{m.name}</li>
+      ))}
     </ul>
   );
 }`,
     useWhen: ['Data-heavy React apps: dashboards, shops, SaaS', 'You want SEO and fast first loads with React', 'You deploy to Vercel or a Node host'],
     skipWhen: ['A simple static site (it is a lot of machinery)', 'You want to avoid one company steering your stack'],
-    fact: 'Next.js is the most used meta-framework in the State of JS 2025 survey, at 59%.',
+    fact: 'Next.js was the first framework to ship React Server Components for real apps, in 2023.',
     script: [
       "Now the full-stack frameworks. Next.js, by Vercel, is what most people mean by full-stack React.",
-      "This component runs on the server: it reads the database directly and sends finished HTML to the browser.",
-      "59% have used it, the most of anything here, but only 55% would again. Keep that gap in mind for later.",
+      "This component runs on the server: it reads the database and sends finished HTML.",
+      "59% have used it, the most of anything here, but only 55% would again. Remember that gap.",
     ],
     sources: [['Next.js docs', 'https://nextjs.org/docs'], ['Next.js 16', 'https://nextjs.org/blog/next-16'], ['Next.js 16.4', 'https://nextjs.org/blog/next-16-4']],
   },
@@ -210,23 +221,25 @@ export default async function Page() {
     reactivity: 'Vue reactivity',
     renders: ['SSR', 'SSG', 'CSR'],
     codeLang: 'vue', codeNote: 'A file in pages/ becomes a route. useFetch loads data on the server and hands it to the browser.',
-    code: `<!-- pages/missions.vue -->
-<script setup>
-const { data: missions } = await useFetch('/api/missions')
+    code: `<script setup>
+const { data } =
+  await useFetch('/api/missions')
 </script>
 
 <template>
   <ul>
-    <li v-for="m in missions" :key="m.id">{{ m.name }}</li>
+    <li v-for="m in data" :key="m.id">
+      {{ m.name }}
+    </li>
   </ul>
 </template>`,
     useWhen: ['You like Vue', 'You want conventions and auto-imports instead of configuration', 'Content plus app features in one project'],
     skipWhen: ['Your team is React-first', 'You only need a client-side widget'],
     fact: 'Nuxt\'s server engine, Nitro, is used outside Nuxt too, for example by other frameworks needing a portable server.',
     script: [
-      "Nuxt is Next.js for Vue: pages, server rendering and API routes with very little setup.",
+      "Nuxt is Next.js for Vue, with very little setup.",
       "A file in the pages folder becomes a route, and useFetch loads the data on the server first.",
-      "80% would use it again. Choose it if you like Vue and want conventions instead of configuration.",
+      "80% would use it again. Choose it if you like Vue and want conventions.",
     ],
     sources: [['Nuxt docs', 'https://nuxt.com/docs'], ['Nuxt 4 announcement', 'https://nuxt.com/blog/v4']],
   },
@@ -238,23 +251,26 @@ const { data: missions } = await useFetch('/api/missions')
     reactivity: 'Svelte 5 runes',
     renders: ['SSR', 'SSG', 'CSR'],
     codeLang: 'ts', codeNote: 'The server file loads data; the page receives it as props. SvelteKit 3 adds "remote functions" as a shortcut.',
-    code: `// src/routes/missions/+page.server.ts
+    code: `// +page.server.ts: runs on the server
 export async function load() {
-  return { missions: await db.getMissions() };
+  const list = await db.getMissions();
+  return { list };
 }
 
-<!-- src/routes/missions/+page.svelte -->
+<!-- +page.svelte: the page -->
 <script>
   let { data } = $props();
 </script>
-{#each data.missions as m}<li>{m.name}</li>{/each}`,
+{#each data.list as m}
+  <li>{m.name}</li>
+{/each}`,
     useWhen: ['You want Svelte\'s small bundles with routing and SSR', 'Forms that work without JavaScript', 'Small teams moving fast'],
     skipWhen: ['You need a React-only library', 'You need very mature enterprise tooling'],
-    fact: 'Svelte and SvelteKit score near the top for satisfaction: 88% of SvelteKit users would use it again (State of JS 2025).',
+    fact: 'SvelteKit forms still work with JavaScript switched off: the form posts to the server and the page updates.',
     script: [
       "SvelteKit is the full-stack layer for Svelte.",
-      "Each route is a folder: the server file loads the data, and the page receives it as props.",
-      "88% would use it again. Version 3, now in release candidate, adds remote functions: calling server code like a normal function.",
+      "Each route is a folder: the server file loads the data, and the page receives it.",
+      "88% would use it again, and version 3 adds remote functions: calling server code like a normal function.",
     ],
     sources: [['SvelteKit docs', 'https://svelte.dev/docs/kit/introduction'], ['SvelteKit 3 RC', 'https://svelte.dev/blog/sveltekit-3-release-candidate']],
   },
@@ -267,11 +283,14 @@ export async function load() {
     renders: ['SSG', 'SSR', 'Islands'],
     codeLang: 'astro', codeNote: 'The top runs at build or request time. Only <Counter> ships JavaScript, and only when it scrolls into view.',
     code: `---
-import Counter from '../components/Counter.jsx';
-const missions = await getCollection('missions');
+import Counter from './Counter.jsx';
+const list =
+  await getCollection('missions');
 ---
 <ul>
-  {missions.map(m => <li>{m.data.name}</li>)}
+  {list.map(m => (
+    <li>{m.data.name}</li>
+  ))}
 </ul>
 
 <Counter client:visible />`,
@@ -279,9 +298,9 @@ const missions = await getCollection('missions');
     skipWhen: ['Highly interactive apps where every screen is dynamic', 'Complex client-side state across pages'],
     fact: 'This presentation site is built with Astro. The 3D terminal is one big island; the lesson text is plain HTML.',
     script: [
-      "Astro flips the default. Most websites are content, so it sends plain HTML and no JavaScript at all.",
-      "Only the Counter here ships JavaScript, and only once it scrolls into view. That is an island.",
-      "It has the highest satisfaction in the survey, 94%, and this whole presentation is built with Astro.",
+      "Astro flips the default: most websites are content, so it sends plain HTML and no JavaScript.",
+      "Only the Counter ships JavaScript, and only once it scrolls into view. That is an island.",
+      "It tops the survey at 94% satisfaction, and this presentation is built with it.",
     ],
     sources: [['Astro docs', 'https://docs.astro.build/'], ['Astro 6', 'https://astro.build/blog/astro-6'], ['Islands architecture', 'https://docs.astro.build/en/concepts/islands/']],
   },
@@ -292,25 +311,25 @@ const missions = await getCollection('missions');
     by: 'Shopify (Remix team)', since: '2014 · framework mode since v7 (2024)', status: 'React Router v8 (June 2026) · Remix v2 merged into it',
     reactivity: 'React',
     renders: ['SSR', 'SSG', 'CSR', 'Streaming'],
-    codeLang: 'tsx', codeNote: 'The loader runs on the server before the page renders; the component just reads loaderData.',
-    code: `// app/routes/missions.tsx
+    codeLang: 'tsx', codeNote: 'The loader runs on the server before the page renders; the page just reads loaderData and shows the list.',
+    code: `// Runs on the server first
 export async function loader() {
-  return { missions: await db.getMissions() };
+  const list = await db.getMissions();
+  return { list };
 }
 
-export default function Missions({ loaderData }) {
-  return (
-    <ul>
-      {loaderData.missions.map(m => <li key={m.id}>{m.name}</li>)}
-    </ul>
-  );
+export default function Page({
+  loaderData,
+}) {
+  const { list } = loaderData;
+  return <List items={list} />;
 }`,
     useWhen: ['React apps built around forms and URLs', 'You want web standards (Request, Response, forms)', 'Upgrading an older React Router or Remix app'],
     skipWhen: ['Mostly static content sites', 'You want React Server Components as the main model'],
     fact: 'Remix version 2 was merged into React Router v7. "Remix 3", the last framework in this talk, is a completely different project.',
     script: [
-      "React Router is the oldest router for React, and since version 7 it is a full framework, because Remix merged into it.",
-      "The loader runs on the server before the page renders; the component simply reads the data.",
+      "React Router is the oldest React router, and since version 7 a full framework, because Remix merged into it.",
+      "The loader runs on the server before the page renders; the page just reads the data.",
       "Pick it for apps built around forms and URLs, like admin panels and checkouts.",
     ],
     sources: [['React Router docs', 'https://reactrouter.com/home'], ['React Router v8', 'https://remix.run/blog/react-router-v8']],
@@ -323,21 +342,24 @@ export default function Missions({ loaderData }) {
     reactivity: 'Signals, plus picking up exactly where the server stopped',
     renders: ['SSR', 'SSG', 'Resumable', 'Streaming'],
     codeLang: 'tsx', codeNote: 'The $ marks code Qwik can split out and load lazily: the click handler downloads only when someone clicks.',
-    code: `export const Counter = component$(() => {
-  const count = useSignal(0);
-  return (
-    <button onClick$={() => count.value++}>
-      Clicked {count.value}
-    </button>
-  );
-});`,
+    code: `export const Counter = component$(
+  () => {
+    const count = useSignal(0);
+    const add = $(() => count.value++);
+    return (
+      <button onClick$={add}>
+        Clicked {count.value}
+      </button>
+    );
+  },
+);`,
     useWhen: ['Large pages that must become interactive instantly', 'E-commerce and landing pages where load time costs money'],
     skipWhen: ['You need a large ecosystem today', 'Small apps where hydration cost does not matter'],
     fact: 'Most frameworks "hydrate": they re-run component code in the browser. Qwik skips that and serializes state into the HTML.',
     script: [
-      "Now three to watch. Qwik attacks hydration: the browser re-running your components just to make a page clickable.",
-      "Qwik picks up where the server stopped. The dollar signs mark code that only downloads when someone actually clicks.",
-      "It is niche, 3% usage, but a fresh idea from the creator of AngularJS.",
+      "Now three to watch. Qwik attacks hydration: the browser re-running components just to make a page clickable.",
+      "Qwik picks up where the server stopped. The dollar signs mark code that only downloads on a click.",
+      "Niche, 3% usage, but a fresh idea from the creator of AngularJS.",
     ],
     sources: [['Qwik docs', 'https://qwik.dev/docs/'], ['Resumability concept', 'https://qwik.dev/docs/concepts/resumable/']],
   },
@@ -349,20 +371,19 @@ export default function Missions({ loaderData }) {
     reactivity: 'None: the server sends new HTML',
     renders: ['SSR'],
     codeLang: 'html', codeNote: 'Clicking sends a POST; the server replies with a snippet of HTML, which htmx drops into #count. That is the whole app.',
-    code: `<script src="https://unpkg.com/htmx.org@2"></script>
+    code: `<script src="htmx.min.js"></script>
 
 <button hx-post="/clicked"
-        hx-target="#count"
-        hx-swap="innerHTML">
+        hx-target="#count">
   Clicked <span id="count">0</span>
 </button>`,
     useWhen: ['Your backend is Python, Go, PHP, Ruby or .NET', 'Mostly server-rendered sites that need a bit of interactivity', 'You want to avoid a JavaScript build pipeline'],
     skipWhen: ['Rich client apps (editors, offline, complex state)', 'Lots of instant UI that should not wait for the server'],
     fact: 'htmx is under 20 KB and has no dependencies. Its small cousin Alpine.js handles purely client-side bits the same way.',
     script: [
-      "htmx is the rebel. Instead of adding more JavaScript, it moves the work back to the server.",
-      "The button sends a request, the server replies with a small piece of HTML, and htmx swaps it into the page. No build step, no components.",
-      "It is great when your backend is Python, Go or PHP, and not meant for rich apps like editors.",
+      "htmx is the rebel: it moves the work back to the server.",
+      "The button sends a request, the server replies with a little HTML, and htmx swaps it in. No build step, no components.",
+      "Great when your backend is Python, Go or PHP; not for rich apps like editors.",
     ],
     sources: [['htmx docs', 'https://htmx.org/docs/'], ['Hypermedia Systems (free book)', 'https://hypermedia.systems/']],
   },
@@ -374,24 +395,26 @@ export default function Missions({ loaderData }) {
     reactivity: 'React (or Solid)',
     renders: ['SSR', 'Streaming', 'CSR', 'SSG'],
     codeLang: 'tsx', codeNote: 'createServerFn runs on the server but is called like a normal function, and TypeScript knows exactly what it returns.',
-    code: `const getMissions = createServerFn().handler(
-  () => db.getMissions()
-);
+    code: `const getList = createServerFn()
+  .handler(() => db.getMissions());
 
-export const Route = createFileRoute('/missions')({
-  loader: () => getMissions(),
-  component: () => {
-    const missions = Route.useLoaderData();
-    return <ul>{missions.map(m => <li key={m.id}>{m.name}</li>)}</ul>;
-  },
-});`,
+export const Route =
+  createFileRoute('/missions')({
+    loader: () => getList(),
+    component: Missions,
+  });
+
+function Missions() {
+  const list = Route.useLoaderData();
+  return <List items={list} />;
+}`,
     useWhen: ['TypeScript-heavy teams', 'Apps where filters and state live in the URL', 'You already use TanStack Query'],
     skipWhen: ['You want the largest community and hosting support', 'Static content sites'],
     fact: 'TanStack also makes TanStack Query and TanStack Table, which millions of React apps already use.',
     script: [
       "TanStack Start is the newest serious option for React, stable since October.",
-      "Its pitch is type safety everywhere: TypeScript checks your URLs and server calls before the app even runs.",
-      "It is too new for the survey’s main list but was a popular write-in, and a strong alternative if Next.js feels like too much magic.",
+      "Its pitch is type safety: TypeScript checks your URLs and server calls before the app runs.",
+      "Too new for the survey, but a strong alternative if Next.js feels like too much magic.",
     ],
     sources: [['TanStack Start docs', 'https://tanstack.com/start/latest/docs'], ['TanStack Start 1.0', 'https://tanstack.com/blog/tanstack-start-1-0']],
   },
@@ -403,20 +426,22 @@ export const Route = createFileRoute('/missions')({
     reactivity: 'Its own lightweight component model',
     renders: ['SSR', 'Streaming'],
     codeLang: 'ts', codeNote: 'A simplified sketch, not the exact final API. The idea is that a route is a function from a web Request to a Response.',
-    code: `// Sketch: a route is Request in, Response out
-router.get('/missions', async ({ request }) => {
-  const missions = await db.getMissions();
-  return html\`
-    <ul>\${missions.map(m => html\`<li>\${m.name}</li>\`)}</ul>
-  \`;
-});`,
+    code: `// Sketch: Request in, Response out
+router.get('/missions',
+  async ({ request }) => {
+    const list = await db.getMissions();
+    return html\`
+      <ul>\${list.map(m =>
+        html\`<li>\${m.name}</li>\`)}</ul>
+    \`;
+  });`,
     useWhen: ['Experiments and learning how the web platform works', 'Teams who want fewer dependencies'],
     skipWhen: ['Teams that need a large, proven ecosystem today', 'Anything relying on React components and libraries'],
     fact: 'Despite the name, Remix 3 is not an upgrade of Remix 2. Remix 2 users were moved to React Router.',
     script: [
-      "Remix 3 is the most radical. The Remix team left React and built directly on web standards.",
+      "Remix 3 is the most radical: the Remix team left React and built on web standards.",
       "A route takes a standard Request and returns a standard Response, the same objects your browser uses.",
-      "Version 3.0 shipped in October, so it is one to watch rather than one to bet a big project on.",
+      "It shipped in October, so it is one to watch, not one to bet a big project on.",
     ],
     sources: [['Remix newsletter #47: Remix 3 is stable', 'https://remix.run/newsletter/47'], ['Remix 3 release candidate', 'https://remix.run/blog/remix-3-release-candidate'], ['Remix 3 beta preview (InfoQ)', 'https://infoq.com/news/2026/07/remix-3-beta-preview']],
   },
@@ -433,5 +458,3 @@ export const pairs: readonly {ui: string; uiSlug?: string; stacks: readonly {nam
   {ui: 'HTML-first', uiSlug: 'htmx', stacks: [{name: 'Any server: Django, Laravel, Go…'}]},
 ];
 
-/** Also in the survey, but not given their own page. */
-export const alsoRan = 'Also out there: Preact (15% use it), Lit (10%), Alpine.js (9%), and Gatsby, which 20% have used but only 24% would use again.';

@@ -18,7 +18,8 @@ for (const [width, height] of [[1920, 1080], [1366, 768]]) {
       const body = document.querySelector('.lesson-body');
       const last = [...(body?.children ?? [])].filter(el => !el.classList.contains('notes-hint')).at(-1);
       const bottom = last ? last.getBoundingClientRect().bottom + scrollY : 0;
-      return {slug: document.querySelector('[data-slug]')?.getAttribute('data-slug'), overflow: Math.max(0, Math.round(bottom - visible)), next: !!document.querySelector('a[rel="next"]')};
+      const lesson = document.querySelector('.lesson');
+      return {slug: document.querySelector('[data-slug]')?.getAttribute('data-slug'), overflow: Math.max(0, Math.round(bottom - visible)), next: !!document.querySelector('a[rel="next"]'), natural: lesson?.getAttribute('data-slide-height'), scale: lesson?.style.getPropertyValue('--slide-scale'), left: Math.round(document.querySelector('.lead h1')?.getBoundingClientRect().left ?? 0)};
     });
     rows.push(info);
     if (!info.next) break;
@@ -29,7 +30,7 @@ for (const [width, height] of [[1920, 1080], [1366, 768]]) {
   }
   const over = rows.filter(row => row.overflow > 0);
   console.log(`\n${width}×${height}: ${rows.length} screens, ${over.length} need scrolling`);
-  for (const row of rows) console.log(`  ${row.slug.padEnd(24)} ${row.overflow ? `overflows by ${row.overflow}px` : 'fits'}${row.stepMs ? ` · next in ${row.stepMs}ms` : ''}`);
+  for (const row of rows) console.log(`  ${row.slug.padEnd(24)} ${row.overflow ? `overflows by ${row.overflow}px` : 'fits'} · design height ${row.natural} · scale ${row.scale} · title x=${row.left}${row.stepMs ? ` · next in ${row.stepMs}ms` : ''}`);
   await page.close();
 }
 await browser.close();

@@ -40,19 +40,15 @@ const file = fw.file;
   </figure>
   <div class="fw-facts">
     <span class="fw-tier pixel">{fw.kindLabel ?? tiers[fw.tier].label}</span>
-    <dl>
-      <div><dt>Made by</dt><dd>{fw.by}</dd></div>
-      <div><dt>Since</dt><dd>{fw.since}</dd></div>
-      <div><dt>Right now</dt><dd>{fw.status}</dd></div>
-      {fw.builtOn && <div><dt>Built on</dt><dd>{builtOnHref ? <a href={builtOnHref}>{fw.builtOn}</a> : fw.builtOn}</dd></div>}
-      <div><dt>Reactivity</dt><dd>{fw.reactivity}</dd></div>
-    </dl>
     {fw.survey ? <div class="fw-survey" aria-label="State of JavaScript 2025">
       <div><b class="pixel">{fw.survey.usage}%</b><span>have used it{fw.survey.label ? ` (${fw.survey.label})` : ''}</span><i style={`--v:${fw.survey.usage}%`}></i></div>
       <div><b class="pixel">{fw.survey.satisfaction}%</b><span>would use it again</span><i style={`--v:${fw.survey.satisfaction}%`}></i></div>
       <small>State of JavaScript 2025 survey</small>
     </div> : <p class="fw-survey-none">Too new for the 2025 survey{fw.slug==='tanstack-start' ? ': it only appeared as a write-in.' : '.'}</p>}
-    <ul class="fw-render-key" aria-label="How it renders pages">{allRenders.filter(mode => fw.renders.includes(mode)).map(mode => <li><b class="render on pixel">{mode}</b> {renderHelp[mode]}</li>)}</ul>
+    <p class="fw-line"><span>By</span> {fw.by} · since {fw.since}</p>
+    <p class="fw-line"><span>Now</span> {fw.status}</p>
+    {fw.builtOn && <p class="fw-line"><span>Built on</span> {builtOnHref ? <a href={builtOnHref}>{fw.builtOn}</a> : fw.builtOn}</p>}
+    <div class="fw-renders" aria-label="How it builds pages (see chapter 1)">{allRenders.filter(mode => fw.renders.includes(mode)).map(mode => <span class="render on pixel" title={renderHelp[mode]}>{mode}</span>)}</div>
   </div>
   <div class="fw-side" aria-label="When to use it">
     <div class="fit fit--yes"><h2 class="pixel">Use it when</h2><ul>{fw.useWhen.map(item => <li>{item}</li>)}</ul></div>

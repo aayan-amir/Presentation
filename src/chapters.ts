@@ -28,8 +28,8 @@ const opening: Omit<Chapter, 'index' | 'atmosphere'>[] = [
     notes: {
       script: [
         'My point today: there is no best framework, only the best fit for what your site mostly does.',
-        'Every website runs on HTML, CSS and JavaScript. A framework gives you ready-made answers for the jobs every site has: pages, URLs, data and interactivity.',
-        'One idea for the rest of the talk: a page can be built in the browser on your device, or on a server that sends finished HTML. Content sites lean on the server; very interactive apps lean on the browser.',
+        'Every website runs on HTML, CSS and JavaScript. A framework gives you ready-made answers for pages, URLs, data and interactivity.',
+        'Along the bottom are the words you will see on every page: built in the browser, built by a server per visit, built once ahead of time, islands of JavaScript in plain HTML, and hydration, waking server HTML up so it is clickable.',
         'On the diagram: UI frameworks like React build the interactive pieces, and full-stack frameworks like Next.js add pages, servers and data around them.',
       ],
       sources: [['MDN: Introduction to client-side frameworks', 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Frameworks_libraries/Introduction']],
@@ -40,7 +40,7 @@ const opening: Omit<Chapter, 'index' | 'atmosphere'>[] = [
     claim: 'Pick a UI framework and you mostly pick its full-stack partner too.',
     notes: {
       script: [
-        'Here is the whole landscape on one screen. On the left, UI frameworks. On the right, the full-stack frameworks built on top of them.',
+        'Here is the whole landscape on one screen. Each row is a UI framework, and the arrow points to the full-stack frameworks built on it.',
         'React has three serious options: Next.js, React Router and TanStack Start. Vue has Nuxt. Svelte has SvelteKit.',
         'And a few do their own thing: Astro works with any UI framework, while Qwik and Remix 3 bring their own.',
       ],
@@ -74,7 +74,7 @@ const closing: Omit<Chapter, 'index' | 'atmosphere'>[] = [
       script: [
         'To finish: there is no best framework, only a best fit.',
         'Mostly content? Astro. A React app with lots of data? Next.js or TanStack Start. Love Svelte or Vue? SvelteKit or Nuxt. A big enterprise team? Angular.',
-        'Learn the web platform underneath first. Every framework we saw is built on the same HTML, CSS and JavaScript.',
+        'And if you are wondering what to learn first, it is on the right: the web platform, then one UI framework, then its partner from the map.',
       ],
       sources: [],
     },
@@ -98,8 +98,8 @@ const closing: Omit<Chapter, 'index' | 'atmosphere'>[] = [
 ];
 
 /** Speaking pace and per-screen allowances used for every timing in the talk (see art/talk_timing.ts). */
-export const WORDS_PER_MINUTE = 140;
-export const SCREEN_SECONDS: Record<Kind, number> = {intro: 10, map: 12, framework: 6, survey: 8, choose: 8, refs: 4};
+export const WORDS_PER_MINUTE = 125; // a realistic classroom pace, not a fast read-through
+export const SCREEN_SECONDS: Record<Kind, number> = {intro: 15, map: 10, framework: 15, survey: 10, choose: 10, refs: 5}; // framework: walking through the code
 export const TRANSITION_SECONDS = 2;
 const timed = (chapter: Omit<Chapter, 'index' | 'atmosphere'>) => {
   const words = chapter.notes.script.join(' ').split(/\s+/).filter(Boolean).length;
