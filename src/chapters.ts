@@ -67,10 +67,11 @@ const closing: Omit<Chapter, 'index' | 'atmosphere'>[] = [
     notes: {
       script: [
         'These numbers are from the State of JavaScript 2025 survey. Usage means people who have used it. Satisfaction means users who would use it again.',
-        'Next.js leads usage by a mile at 59%, but has the lowest satisfaction here. Astro and SvelteKit are used less but loved more.',
+        'Next.js leads usage by a mile at 59%, but has the lowest satisfaction of the full-stack frameworks. Astro and SvelteKit are used less but loved more.',
+        'The UI frameworks on the right tell the same story: React is used by 85%, but only 72% would use it again. Solid is used by just 10% and is the most loved at 89%.',
         'So popular is not the same as pleasant. One caveat: people chose to answer this survey, so it is a strong signal rather than the whole truth.',
       ],
-      sources: [['State of JavaScript 2025: meta-frameworks', 'https://2025.stateofjs.com/en-US/libraries/meta-frameworks/']],
+      sources: [['State of JavaScript 2025: meta-frameworks', 'https://2025.stateofjs.com/en-US/libraries/meta-frameworks/'], ['State of JavaScript 2025: front-end frameworks', 'https://2025.stateofjs.com/en-US/libraries/front-end-frameworks/']],
     },
   },
   {
@@ -79,7 +80,7 @@ const closing: Omit<Chapter, 'index' | 'atmosphere'>[] = [
     notes: {
       script: [
         'To finish: there is no best framework, only a best fit.',
-        'Mostly content? Astro. A React app with lots of data? Next.js or TanStack Start. Love Svelte or Vue? SvelteKit or Nuxt. A big enterprise team? Angular.',
+        'Mostly content? Astro. A React app with lots of data? Next.js or TanStack Start. Love Svelte or Vue? SvelteKit or Nuxt. Love Solid? SolidStart. A big enterprise team? Angular. Server in Python, Go or PHP? htmx. On React Router or Remix 2, stay there. And if your users are mostly on slow phones, keep an eye on Qwik.',
         'And if you are wondering what to learn first, it is on the right: the web platform, then one UI framework, then its partner from the map.',
       ],
       sources: [],

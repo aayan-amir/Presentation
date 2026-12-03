@@ -34,7 +34,7 @@ test(`all ${chapters.length} chapters form a continuous presentation`, async({pa
   await expect(page.locator('.refs')).toContainText('13,002 respondents');
   await page.keyboard.press('PageUp');
   await expect(page.getByRole('heading',{level:1})).toHaveText('Pick a stack');
-  await expect(page.locator('.pick-row')).toHaveCount(8);
+  await expect(page.locator('.pick-row')).toHaveCount(11);
   await expect(page.getByText('What should I learn first?')).toBeVisible();
   await page.getByRole('heading',{level:1}).click();
   await page.keyboard.press('p');

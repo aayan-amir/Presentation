@@ -181,6 +181,11 @@ a.map-stack:hover,a.map-ui:hover{outline:2px solid var(--color-accent)}
 .survey-legend .key::before{content:"";display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:8px;vertical-align:-2px}
 .key--usage::before{background:#7fa6d9}.key--sat::before{background:var(--color-accent)}
 .survey-source{color:var(--color-muted);margin-left:auto}
+.survey-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:4px 40px}
+.survey-group h3{margin:0 0 4px;font-size:14px;font-weight:400;color:var(--color-muted)}
+.survey-row>b small{display:block;font-size:12px;color:var(--color-muted)}
+.lesson[data-slide] .survey-group h3{font-size:18px}
+.lesson[data-slide] .survey-row>b small{font-size:15px}
 .survey-row{display:grid;grid-template-columns:170px 1fr;align-items:center;gap:14px;padding:8px 0;border-top:1px solid var(--line)}
 .survey-row>b{font-size:18px;font-weight:400}
 .survey-row.hot>b{font-size:24px;color:var(--color-ink)}

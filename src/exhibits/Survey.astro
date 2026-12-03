@@ -1,28 +1,52 @@
 ---
 // Chapter 17: usage and satisfaction side by side, sorted by usage, so the point ("the most used
-// is not the most loved") is on screen without clicking anything.
+// is not the most loved") is on screen without clicking anything. Full-stack frameworks on the
+// left (the meta-frameworks survey), UI frameworks on the right (the front-end frameworks survey).
 import survey from '../survey.json';
-const rows = [...survey.rows].sort((a, b) => b.usage - a.usage);
-const highlight = new Set(['Next.js', 'Astro']);
+import {frameworks} from '../frameworks';
+
+interface Row {name: string; note?: string; usage: number; satisfaction: number; hot: boolean}
+// Remix merged into React Router, which has its own chapter, so say so under the name.
+const renamed: Record<string, string> = {Remix: 'now React Router'};
+const byUsage = (a: Row, b: Row) => b.usage - a.usage;
+const groups = [
+  {
+    title: 'Full-stack frameworks',
+    rows: survey.rows.map(r => ({...r, note: renamed[r.name], hot: ['Next.js', 'Astro'].includes(r.name)})).sort(byUsage),
+  },
+  {
+    title: 'UI frameworks',
+    rows: frameworks.filter(fw => fw.tier === 'ui' && fw.survey)
+      .map(fw => ({name: fw.name, usage: fw.survey!.usage, satisfaction: fw.survey!.satisfaction, hot: ['React', 'Solid'].includes(fw.name)}))
+      .sort(byUsage),
+  },
+];
+const uiSource = 'https://2025.stateofjs.com/en-US/libraries/front-end-frameworks/';
+let i = 0;
 ---
 <section class="experiment survey" data-survey aria-label={`State of JavaScript ${survey.year}: usage and satisfaction`}>
   <div class="survey-legend pixel" aria-hidden="true">
     <span class="key key--usage">Have used it</span>
     <span class="key key--sat">Would use it again</span>
-    <span class="survey-source">State of JavaScript {survey.year} · {survey.totalRespondents.toLocaleString('en-US')} responses · sorted by usage</span>
+    <span class="survey-source">State of JavaScript {survey.year} · sorted by usage</span>
   </div>
-  {rows.map((row, i) => <div class:list={['survey-row', {hot: highlight.has(row.name)}]} style={`--i:${i}`}>
-    <b class="pixel">{row.name}</b>
-    <div class="bars">
-      <div class="bar bar--usage" style={`--v:${row.usage}%`}><i></i><span>{row.usage}%</span></div>
-      <div class="bar bar--sat" style={`--v:${row.satisfaction}%`}><i></i><span>{row.satisfaction}%</span></div>
-    </div>
-  </div>)}
-  <p class="experiment-note">Respondents chose to take part, so they are not a random sample of all developers. <a href={survey.source}>Published results ↗</a></p>
+  <div class="survey-groups">
+    {groups.map(group => <div class="survey-group">
+      <h3 class="pixel">{group.title}</h3>
+      {group.rows.map((row: Row) => <div class:list={['survey-row', {hot: row.hot}]} style={`--i:${i++}`}>
+        <b class="pixel">{row.name}{row.note && <small>{row.note}</small>}</b>
+        <div class="bars">
+          <div class="bar bar--usage" style={`--v:${row.usage}%`}><i></i><span>{row.usage}%</span></div>
+          <div class="bar bar--sat" style={`--v:${row.satisfaction}%`}><i></i><span>{row.satisfaction}%</span></div>
+        </div>
+      </div>)}
+    </div>)}
+  </div>
+  <p class="experiment-note">Respondents chose to take part, so they are not a random sample of all developers. Published results: <a href={survey.source}>full-stack ↗</a> · <a href={uiSource}>UI ↗</a></p>
   <details>
     <summary>View data table</summary>
     <table><thead><tr><th scope="col">Framework</th><th scope="col">Have used it</th><th scope="col">Would use it again</th></tr></thead>
-      <tbody>{rows.map(row => <tr><th scope="row">{row.name}</th><td>{row.usage}%</td><td>{row.satisfaction}%</td></tr>)}</tbody>
+      <tbody>{groups.flatMap(group => group.rows).map((row: Row) => <tr><th scope="row">{row.name}{row.note && ` (${row.note})`}</th><td>{row.usage}%</td><td>{row.satisfaction}%</td></tr>)}</tbody>
     </table>
   </details>
 </section>
