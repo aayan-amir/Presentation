@@ -6,6 +6,9 @@ const terms = [
   ['SSG', 'Static generation', 'Pages are built once, ahead of time.'],
   ['Islands', 'HTML first', 'Plain HTML, with JavaScript only in small interactive spots.'],
   ['Hydration', 'Waking the page up', 'The browser re-runs components to make server HTML clickable.'],
+  ['Streaming', 'Page in pieces', 'The page arrives in parts as each piece of data is ready.'],
+  ['Server components', 'Server-only parts', 'Components that run only on the server and send HTML.'],
+  ['Resumable', 'Pick up where it stopped', 'The browser continues from the server without re-running components.'],
 ] as const;
 ---
 <section class="vocab" aria-label="How pages get built">

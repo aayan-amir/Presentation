@@ -74,3 +74,8 @@
 .lesson[data-slide] .lead .eyebrow{grid-column:1/-1}
 .lesson[data-slide] .lead h1{max-width:13ch}
 .lesson[data-slide] .claim{max-width:none;padding-bottom:6px}
+/* Slide mode: slimmer header and footer give the slide more height on 16:9 projectors */
+.lesson[data-slide] .lesson-head{min-height:50px}
+.lesson[data-slide] .chapter-nav{min-height:50px}
+.lesson[data-slide] :is(.lesson-head,.chapter-nav) .chip{min-height:34px}
+.lesson[data-slide] .lesson-body{padding-top:12px}

@@ -48,7 +48,8 @@ const file = fw.file;
     <p class="fw-line"><span>By</span> {fw.by} · since {fw.since}</p>
     <p class="fw-line"><span>Now</span> {fw.status}</p>
     {fw.builtOn && <p class="fw-line"><span>Built on</span> {builtOnHref ? <a href={builtOnHref}>{fw.builtOn}</a> : fw.builtOn}</p>}
-    <div class="fw-renders" aria-label="How it builds pages (see chapter 1)">{allRenders.filter(mode => fw.renders.includes(mode)).map(mode => <span class="render on pixel" title={renderHelp[mode]}>{mode}</span>)}</div>
+    <p class="fw-renders-label">How it builds pages (words from chapter 1)</p>
+    <div class="fw-renders" aria-label="How it builds pages">{allRenders.filter(mode => fw.renders.includes(mode)).map(mode => <span class="render on pixel" title={renderHelp[mode]}>{mode}</span>)}</div>
   </div>
   <div class="fw-side" aria-label="When to use it">
     <div class="fit fit--yes"><h2 class="pixel">Use it when</h2><ul>{fw.useWhen.map(item => <li>{item}</li>)}</ul></div>

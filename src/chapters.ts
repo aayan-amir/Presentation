@@ -29,7 +29,7 @@ const opening: Omit<Chapter, 'index' | 'atmosphere'>[] = [
       script: [
         'My point today: there is no best framework, only the best fit for what your site mostly does.',
         'Every website runs on HTML, CSS and JavaScript. A framework gives you ready-made answers for pages, URLs, data and interactivity.',
-        'Along the bottom are the words you will see on every page: built in the browser, built by a server per visit, built once ahead of time, islands of JavaScript in plain HTML, and hydration, waking server HTML up so it is clickable.',
+        'Along the bottom are the words you will see on every page: built in the browser, built by a server per visit, built once ahead of time, islands of JavaScript in plain HTML, and hydration, waking server HTML up so it is clickable. The other three you can read when they come up.',
         'On the diagram: UI frameworks like React build the interactive pieces, and full-stack frameworks like Next.js add pages, servers and data around them.',
       ],
       sources: [['MDN: Introduction to client-side frameworks', 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Frameworks_libraries/Introduction']],
@@ -49,10 +49,15 @@ const opening: Omit<Chapter, 'index' | 'atmosphere'>[] = [
   },
 ];
 
-const fromFramework = (fw: Framework): Omit<Chapter, 'index' | 'atmosphere'> => ({
-  slug: fw.slug, title: fw.name, discipline: `${fw.kindLabel ?? tiers[fw.tier].label} · ${fw.tagline}`, screen: fw.name.toUpperCase(),
+// The eyebrow shows where the room is in the run of framework slides, e.g. 'UI framework 3/6'.
+const fromFramework = (fw: Framework, _: number, all: readonly Framework[]): Omit<Chapter, 'index' | 'atmosphere'> => {
+  const group = all.filter(other => other.tier === fw.tier);
+  const position = `${group.indexOf(fw) + 1}/${group.length}`;
+  return {
+  slug: fw.slug, title: fw.name, discipline: `${tiers[fw.tier].label} ${position} · ${fw.kindLabel ? fw.kindLabel + ' · ' : ''}${fw.tagline}`, screen: fw.name.toUpperCase(),
   claim: fw.bigIdea, kind: 'framework', framework: fw, seconds: 50, notes: {script: fw.script, sources: fw.sources},
-});
+  };
+};
 
 const closing: Omit<Chapter, 'index' | 'atmosphere'>[] = [
   {

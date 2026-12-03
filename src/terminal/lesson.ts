@@ -115,7 +115,7 @@ function fitToScreen(page: HTMLElement) {
   // Declared here: mount() runs before module-level constants below it.
   // Every chapter is scaled as if it were SLIDE_HEIGHT tall, so titles and panels sit in the same
   // place on every slide; only a chapter taller than that is scaled down further.
-  const SLIDE_WIDTH = 1500, SLIDE_HEIGHT = 890;
+  const SLIDE_WIDTH = 1640, SLIDE_HEIGHT = 875;
   const body = page.querySelector<HTMLElement>('.lesson-body');
   const head = page.querySelector<HTMLElement>('.lesson-head');
   const foot = page.querySelector<HTMLElement>('.chapter-nav');

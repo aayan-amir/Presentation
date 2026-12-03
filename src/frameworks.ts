@@ -65,7 +65,7 @@ export const frameworks: readonly Framework[] = [
     skipWhen: ['The site is mostly static content', 'You want the smallest possible JavaScript bundle'],
     fact: 'React on its own does not do routing or data loading. That is why Next.js, React Router and TanStack Start exist.',
     script: [
-      "React, from Meta, is still the default choice for most companies. You describe what the screen should look like, and React works out what to change.",
+      "First, React, from Meta: still the default for most companies. You describe what the screen should look like, and React works out what to change.",
       "In the code, state lives in useState and every click re-runs the function. You will see this counter six more times.",
       "85% have used it, 72% would again: the biggest ecosystem and job market.",
     ],
@@ -93,7 +93,7 @@ const count = ref(0)
     skipWhen: ['You need the React-only ecosystem', 'Hiring in your area is React-heavy'],
     fact: 'Vue is independent and community-funded. It is not backed by a big tech company the way React and Angular are.',
     script: [
-      "Vue is the independent one, built by Evan You and its community: HTML with superpowers.",
+      "Same counter, different feel. Vue is the independent one, built by Evan You and its community: HTML with superpowers.",
       "The template reads like normal HTML, and count plus plus just works because count is reactive.",
       "84% of its users would use it again. Nuxt adds the full-stack layer.",
     ],
@@ -124,7 +124,7 @@ export class Counter {
     skipWhen: ['Small or quick projects', 'Content sites and blogs'],
     fact: 'Angular has quietly reinvented itself: new apps track changes with signals, which makes them faster and easier to debug than older Angular.',
     script: [
-      "Angular is Google’s all-in-one platform: router, forms, HTTP and testing in one box.",
+      "Where Vue is light, Angular is Google’s all-in-one platform: router, forms, HTTP and testing in one box.",
       "The counter is a class, and count is a signal: a value that updates exactly what uses it.",
       "Usage and satisfaction are both 48%. Great for big teams, overkill for small projects.",
     ],
@@ -149,7 +149,7 @@ export class Counter {
     skipWhen: ['You need a huge third-party component market', 'Your team is already invested in React'],
     fact: 'Rich Harris created Svelte while building interactive news graphics, where small, fast pages matter.',
     script: [
-      "Svelte does most of its work at build time, so the browser gets small, fast updates.",
+      "Angular gives you everything; Svelte gives you less code. Most of its work happens at build time.",
       "This is the shortest counter here: mark a value with dollar-state and just assign to it.",
       "Only 27% have used it, but 86% would again. The catch is a smaller ecosystem.",
     ],
@@ -178,7 +178,7 @@ export class Counter {
     skipWhen: ['You need lots of ready-made components', 'Mainstream hiring matters most'],
     fact: 'Solid helped popularise "signals" (values that notify exactly what depends on them). Angular and Qwik now build on them too.',
     script: [
-      "Solid looks like React, but the component runs only once.",
+      "Same counter as React, but here the function runs only once.",
       "count with brackets reads a signal, so when it changes only that bit of text updates. No re-render.",
       "It has the highest satisfaction of any UI framework here, 89%, and 2.0 shipped weeks ago.",
     ],
@@ -207,7 +207,7 @@ export default async function Page() {
     skipWhen: ['A simple static site (it is a lot of machinery)', 'You want to avoid one company steering your stack'],
     fact: 'Next.js was the first framework to ship React Server Components for real apps, in 2023.',
     script: [
-      "Now the full-stack frameworks. Next.js, by Vercel, is what most people mean by full-stack React.",
+      "Now the full-stack layer, starting with React’s: Next.js, by Vercel.",
       "This component runs on the server: it reads the database and sends finished HTML.",
       "59% have used it, the most of anything here, but only 55% would again. Remember that gap.",
     ],
@@ -237,7 +237,7 @@ const { data } =
     skipWhen: ['Your team is React-first', 'You only need a client-side widget'],
     fact: 'Nuxt\'s server engine, Nitro, is used outside Nuxt too, for example by other frameworks needing a portable server.',
     script: [
-      "Nuxt is Next.js for Vue, with very little setup.",
+      "What Next.js is to React, Nuxt is to Vue, with very little setup.",
       "A file in the pages folder becomes a route, and useFetch loads the data on the server first.",
       "80% would use it again. Choose it if you like Vue and want conventions.",
     ],
@@ -268,7 +268,7 @@ export async function load() {
     skipWhen: ['You need a React-only library', 'You need very mature enterprise tooling'],
     fact: 'SvelteKit forms still work with JavaScript switched off: the form posts to the server and the page updates.',
     script: [
-      "SvelteKit is the full-stack layer for Svelte.",
+      "And the same again for Svelte: SvelteKit.",
       "Each route is a folder: the server file loads the data, and the page receives it.",
       "88% would use it again, and version 3 adds remote functions: calling server code like a normal function.",
     ],
@@ -298,7 +298,7 @@ const list =
     skipWhen: ['Highly interactive apps where every screen is dynamic', 'Complex client-side state across pages'],
     fact: 'This presentation site is built with Astro. The 3D terminal is one big island; the lesson text is plain HTML.',
     script: [
-      "Astro flips the default: most websites are content, so it sends plain HTML and no JavaScript.",
+      "Astro breaks the pattern: it works with any UI framework and sends plain HTML, no JavaScript, by default.",
       "Only the Counter ships JavaScript, and only once it scrolls into view. That is an island.",
       "It tops the survey at 94% satisfaction, and this presentation is built with it.",
     ],
@@ -328,7 +328,7 @@ export default function Page({
     skipWhen: ['Mostly static content sites', 'You want React Server Components as the main model'],
     fact: 'Remix version 2 was merged into React Router v7. "Remix 3", the last framework in this talk, is a completely different project.',
     script: [
-      "React Router is the oldest React router, and since version 7 a full framework, because Remix merged into it.",
+      "Back to React for a second option: React Router, where Remix now lives.",
       "The loader runs on the server before the page renders; the page just reads the data.",
       "Pick it for apps built around forms and URLs, like admin panels and checkouts.",
     ],
@@ -357,7 +357,7 @@ export default function Page({
     skipWhen: ['You need a large ecosystem today', 'Small apps where hydration cost does not matter'],
     fact: 'Most frameworks "hydrate": they re-run component code in the browser. Qwik skips that and serializes state into the HTML.',
     script: [
-      "Now three to watch. Qwik attacks hydration: the browser re-running components just to make a page clickable.",
+      "Now three to watch. First Qwik, which attacks hydration: the browser re-running components just to make a page clickable.",
       "Qwik picks up where the server stopped. The dollar signs mark code that only downloads on a click.",
       "Niche, 3% usage, but a fresh idea from the creator of AngularJS.",
     ],
@@ -365,7 +365,7 @@ export default function Page({
   },
   {
     slug: 'htmx', file: 'index.html', survey: {usage: 9, satisfaction: 69}, name: 'htmx', tier: 'ui', kindLabel: 'HTML-first library', builtOn: 'Any server (Python, Go, PHP, Node…)', color: '#7ec3e8', ink: '#06202e',
-    tagline: 'HTML-first, almost no JavaScript',
+    tagline: 'Almost no JavaScript',
     bigIdea: 'Let any HTML element talk to the server and swap in the HTML it sends back. No build step, no components.',
     by: 'Carson Gross (Big Sky Software)', since: '2020 (from intercooler.js, 2013)', status: 'htmx 2 stable',
     reactivity: 'None: the server sends new HTML',
@@ -381,7 +381,7 @@ export default function Page({
     skipWhen: ['Rich client apps (editors, offline, complex state)', 'Lots of instant UI that should not wait for the server'],
     fact: 'htmx is under 20 KB and has no dependencies. Its small cousin Alpine.js handles purely client-side bits the same way.',
     script: [
-      "htmx is the rebel: it moves the work back to the server.",
+      "And now the rebel: htmx moves the work back to the server.",
       "The button sends a request, the server replies with a little HTML, and htmx swaps it in. No build step, no components.",
       "Great when your backend is Python, Go or PHP; not for rich apps like editors.",
     ],
@@ -412,7 +412,7 @@ function Missions() {
     skipWhen: ['You want the largest community and hosting support', 'Static content sites'],
     fact: 'TanStack also makes TanStack Query and TanStack Table, which millions of React apps already use.',
     script: [
-      "TanStack Start is the newest serious option for React, stable since October.",
+      "A third option for React, and the newest: TanStack Start, stable since October.",
       "Its pitch is type safety: TypeScript checks your URLs and server calls before the app runs.",
       "Too new for the survey, but a strong alternative if Next.js feels like too much magic.",
     ],
@@ -439,7 +439,7 @@ router.get('/missions',
     skipWhen: ['Teams that need a large, proven ecosystem today', 'Anything relying on React components and libraries'],
     fact: 'Despite the name, Remix 3 is not an upgrade of Remix 2. Remix 2 users were moved to React Router.',
     script: [
-      "Remix 3 is the most radical: the Remix team left React and built on web standards.",
+      "And the most radical: Remix 3 left React entirely and built on web standards.",
       "A route takes a standard Request and returns a standard Response, the same objects your browser uses.",
       "It shipped in October, so it is one to watch, not one to bet a big project on.",
     ],

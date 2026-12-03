@@ -150,7 +150,7 @@
 /* Chapter 1 vocabulary row */
 .vocab{margin-top:12px;padding:16px 20px;border-radius:var(--radius-panel);background:var(--color-paper);border:1px solid var(--color-line)}
 .vocab h2{font-size:15px;font-weight:400;color:var(--color-muted);margin:0 0 12px}
-.vocab dl{margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.vocab dl{margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 18px}
 .vocab dt{font-size:14px;font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .vocab dd{margin:6px 0 0;font-size:14px;line-height:1.35;color:var(--color-ink-2)}
 .lesson[data-slide] .vocab h2{font-size:18px}
@@ -224,3 +224,12 @@ a.map-stack:hover,a.map-ui:hover{outline:2px solid var(--color-accent)}
 .lesson[data-slide] .refs-group ul{font-size:18px}
 .lesson[data-slide] .refs-chapter{font-size:15px}
 .lesson[data-slide] .refs-foot{font-size:17px}
+
+/* Teacher round 2: narrower slides (bigger on screen), no empty band in the facts column */
+.fw-renders{margin-top:0}
+.fw-renders-label{font:12px var(--font-pixel);color:var(--color-muted);margin-top:4px}
+.lesson[data-slide] .fw-renders-label{font-size:16px}
+.lesson[data-slide] .fw{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,.95fr)}
+.lesson[data-slide] .fw-code pre{font-size:18px}
+.lesson[data-slide] .fw-facts{gap:12px}
+.lesson[data-slide] .fw-code pre{font-size:20px}
