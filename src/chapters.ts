@@ -24,13 +24,14 @@ export interface Chapter {
 const opening: Omit<Chapter, 'index' | 'atmosphere'>[] = [
   {
     slug: 'what-is-a-framework', title: 'What is a web framework?', discipline: 'Start here', screen: 'WEB FRAMEWORKS', kind: 'intro', seconds: 80,
-    claim: 'There is no best framework, only the best fit for what your site mostly does. Let’s find out what each one is good at.',
+    claim: 'Pre-written code that does the jobs every website needs, so you only write the part that makes yours different.',
     notes: {
       script: [
+        'A web framework is pre-written code that does the jobs every website needs, so you only write the part that makes your site different.',
+        'Here is the same like button twice. On the left, plain JavaScript: you find the button, listen for clicks and update the page yourself, step by step. On the right, with a framework, you just describe what the button shows, and the framework keeps the page in sync. Both buttons work, try them.',
+        'The card lists the four jobs it takes off your hands. UI frameworks like React do the first two; full-stack frameworks like Next.js do all four.',
+        'Along the bottom are the words you will see on every page: built in the browser, by a server per visit, or once ahead of time, islands, and hydration. The rest you can read when they come up.',
         'My point today: there is no best framework, only the best fit for what your site mostly does.',
-        'Every website runs on HTML, CSS and JavaScript. A framework gives you ready-made answers for pages, URLs, data and interactivity.',
-        'Along the bottom are the words you will see on every page: built in the browser, built by a server per visit, built once ahead of time, islands of JavaScript in plain HTML, and hydration, waking server HTML up so it is clickable. The other three you can read when they come up.',
-        'On the diagram: UI frameworks like React build the interactive pieces, and full-stack frameworks like Next.js add pages, servers and data around them.',
       ],
       sources: [['MDN: Introduction to client-side frameworks', 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Frameworks_libraries/Introduction']],
     },

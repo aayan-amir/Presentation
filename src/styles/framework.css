@@ -242,3 +242,53 @@ a.map-stack:hover,a.map-ui:hover{outline:2px solid var(--color-accent)}
 .fw-line{display:grid;grid-template-columns:68px 1fr;gap:0 6px;align-items:baseline}
 .fw-line span{min-width:0}
 .lesson[data-slide] .fw-line{grid-template-columns:96px 1fr}
+
+/* Narrow screens: code, facts and fit stack in one column (overrides the 3-column slide grid above) */
+@media(max-width:860px){.fw{grid-template-columns:minmax(0,1fr)}.fw-side{grid-column:auto}}
+
+/* ---- Phones: header and footer that fit, single-column content, no sideways overflow ---- */
+@media(max-width:650px){
+  .lesson{overflow-x:hidden;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  .lesson-body{width:calc(100% - 28px)}
+  /* Header: chapter number sits between the chips instead of overlapping them */
+  .lesson-head{min-height:56px;gap:8px;padding-inline:10px}
+  .chapter-number{position:static;transform:none;flex:none}
+  .lesson-head .chip{min-height:40px;padding-inline:12px;font-size:13px}
+  /* Footer: two equal buttons, long chapter titles truncate */
+  .chapter-nav{gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));min-height:0}
+  .chapter-nav .chip{flex:1 1 0;min-width:0;min-height:44px;justify-content:center;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;line-height:44px;padding-block:0;text-align:center}
+  .jump-menu nav{max-height:70svh;overflow:auto}
+  .lead{gap:10px}
+  .claim{font-size:17px}
+  /* Framework page */
+  .fw-code pre{font-size:13.5px;padding:14px}
+  .fw-code figcaption{font-size:14px;padding:10px 14px 14px}
+  .fw-facts,.fw-side .fit,.fw-side .fw-fact{padding:16px}
+  .fit li,.fw-fact p{font-size:15px}
+  .fw-survey b{font-size:30px}
+  /* Intro vocabulary and map */
+  .vocab{padding:14px 16px}
+  .vocab dl{grid-template-columns:1fr}
+  .map-static{padding:14px 16px}
+  .map-row{gap:8px;padding:10px 0}
+  .map-ui{font-size:16px}
+  .map-stack{font-size:15px;padding:6px 11px}
+  /* Survey: name above the bars instead of a 170px column */
+  .survey{padding:16px}
+  .survey-row{grid-template-columns:1fr;gap:6px}
+  .survey-row>b,.survey-row.hot>b{font-size:17px}
+  .bar{grid-template-columns:1fr 46px}
+  .bar span{font-size:13px}
+  .survey-source{margin-left:0;width:100%}
+  /* Pick a stack */
+  .pick-table,.pick-learn{padding:14px 16px}
+  .pick-row{font-size:15px;grid-template-columns:minmax(0,1fr) auto}
+  .pick-head{display:none}
+  .pick-learn ol{font-size:16px}
+  /* References: one column */
+  .refs{padding:16px}
+  .refs-grid{columns:1}
+  .refs-group a{overflow-wrap:anywhere}
+  /* Speaker-notes keyboard hint is for the laptop */
+  .notes-hint{display:none}
+}

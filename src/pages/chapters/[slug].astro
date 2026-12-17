@@ -1,6 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import FrameworkAtlas from '../../exhibits/FrameworkAtlas.astro';
+import Intro from '../../exhibits/Intro.astro';
 import FrameworkMap from '../../exhibits/FrameworkMap.astro';
 import FrameworkPage from '../../exhibits/FrameworkPage.astro';
 import Survey from '../../exhibits/Survey.astro';
@@ -36,7 +36,7 @@ const builtOnHref = framework?.builtOn && uiSlugs[framework.builtOn] ? `/chapter
         <h1 class="pixel">{chapter.title}</h1>
         <p class="claim">{chapter.claim}</p>
       </section>
-      {chapter.kind==='intro' && <FrameworkAtlas kind="stack" />}
+      {chapter.kind==='intro' && <Intro />}
       {chapter.kind==='intro' && <Vocabulary />}
       {chapter.kind==='map' && <FrameworkMap />}
       {framework && <FrameworkPage fw={framework} builtOnHref={builtOnHref} />}

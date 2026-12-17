@@ -48,20 +48,27 @@ function label(ctx:Ctx, text:string, x:number, y:number, size:number, color:stri
   font(ctx,size); ctx.fillStyle=color; ctx.textAlign=align; ctx.textBaseline='middle'; ctx.fillText(text,x,y); ctx.textAlign='left';
 }
 
-// 01 · Three layers drop in and stack: platform → UI → framework, then hold, then lift away.
+// 01 · Without vs with: on the left every click is four manual steps ticking off one by one;
+// on the right the framework's counter just updates itself, so the right side keeps pulling ahead.
 function stack(ctx:Ctx, p:Palette, t:number) {
-  const k=loop(t,6), names=['WEB PLATFORM','UI FRAMEWORK','FULL-STACK'], colors=[p.accent,'#91bde1',p.fg];
-  for(let i=0;i<3;i++){
-    const enter=ease((k*6-i*.55)/.7), leave=ease((k*6-5.2)/.6);
-    const y=430-i*92 - (1-enter)*260 - leave*30;
-    ctx.globalAlpha=enter*(1-leave);
-    const w=440-i*40, x=384-w/2;
-    ctx.fillStyle=p.dim; ctx.fillRect(x+10,y+12,w,62);
-    box(ctx,x,y,w,62,colors[i],p.bg);
-    label(ctx,String(i+1).padStart(2,'0'),x+18,y+31,18,colors[i]);
-    label(ctx,names[i],x+w/2+10,y+31,24,colors[i],'center');
-  }
-  ctx.globalAlpha=1;
+  const cycle=4, k=loop(t,cycle), round=Math.floor(t/cycle);
+  const steps=['FIND BUTTON','LISTEN FOR CLICK','UPDATE TEXT','UPDATE STYLE'], soft=mix(p.fg,p.bg,.55);
+  // Left panel: by hand
+  box(ctx,36,150,336,300,p.dim,'#00000040');
+  label(ctx,'BY HAND',56,180,20,p.hot);
+  steps.forEach((step,i)=>{const done=k*4.4>i+.6, active=!done&&k*4.4>i, y=226+i*40;
+    label(ctx,(done?'✓ ':active?'▶ ':'· ')+step,56,y,16,done?p.fg:active?p.hot:soft);});
+  const leftCount=round+(k*4.4>2.6?1:0);
+  label(ctx,'♥ '+leftCount,204,410,30,p.fg,'center');
+  // Right panel: with a framework
+  const pulse=1-ease(loop(t,1)*3);
+  box(ctx,396,150,336,300,p.accent,'#9fe0c41a');
+  label(ctx,'FRAMEWORK',416,180,20,p.accent);
+  label(ctx,'<button>♥ {likes}</button>',416,226,14,p.fg);
+  label(ctx,'IT JUST UPDATES',416,262,14,soft);
+  ctx.save(); ctx.translate(564,360); ctx.scale(1+pulse*.18,1+pulse*.18);
+  label(ctx,'♥ '+Math.floor(t),0,0,48,pulse>.3?p.hot:p.accent,'center'); ctx.restore();
+  label(ctx,'YOU DESCRIBE · IT SYNCS',564,424,13,soft,'center');
 }
 
 // 07 · Two series race: usage climbs, satisfaction overtakes.

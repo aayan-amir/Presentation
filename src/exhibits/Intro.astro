@@ -1,0 +1,72 @@
+---
+// Chapter 1: answer "what is a web framework?" by showing it. The same like button written by hand and
+// with a framework, then the four jobs a framework takes off your hands, split into UI vs full-stack.
+const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const token = /(\/\/[^\n]*)|('(?:[^'\n])*')|\b(const|let|function|return)\b|(\b\d+\b)/g;
+const highlight = (code: string) => {
+  let out = '', last = 0;
+  for (const m of code.matchAll(token)) {
+    out += escape(code.slice(last, m.index));
+    const kind = m[1] ? 'c' : m[2] ? 's' : m[3] ? 'k' : 'n';
+    out += `<span class="t-${kind}">${escape(m[0])}</span>`;
+    last = m.index! + m[0].length;
+  }
+  return (out + escape(code.slice(last))).split('\n');
+};
+const without = highlight(`let likes = 0;
+const btn = document.querySelector('#like');
+const out = document.querySelector('#count');
+btn.addEventListener('click', () => {
+  likes = likes + 1;
+  // now update the page by hand
+  out.textContent = likes;
+  btn.classList.add('liked');
+});`);
+const withFw = highlight(`function Like() {
+  const [likes, setLikes] = useState(0);
+  const add = () => setLikes(likes + 1);
+  return <button onClick={add}>♥ {likes}</button>;
+}`);
+const jobs = [
+  ['Components', 'Build pages from reusable pieces, like LEGO.'],
+  ['Data → screen', 'Change the data and the page updates itself.'],
+  ['Routing', 'Every page gets its own URL.'],
+  ['Rendering & data', 'Build pages in the browser, on a server or ahead of time.'],
+] as const;
+---
+<section class="experiment intro" aria-label="A web framework, shown">
+  <div class="intro-compare">
+    <figure class="intro-code intro-code--without">
+      <figcaption><b class="pixel">Without a framework</b><span>You do every step yourself</span></figcaption>
+      <pre><code>{without.map((line, i) => <span class="line" style={`--l:${i}`} set:html={line || ' '} />)}</code></pre>
+      <div class="intro-demo"><button type="button" class="intro-like" data-like>♥ <span>0</span></button><small>9 lines, and every new feature means more updates by hand</small></div>
+    </figure>
+    <div class="intro-arrow" aria-hidden="true"><span>→</span></div>
+    <figure class="intro-code intro-code--with">
+      <figcaption><b class="pixel">With a framework</b><span>You describe the result</span></figcaption>
+      <pre><code>{withFw.map((line, i) => <span class="line" style={`--l:${i}`} set:html={line || ' '} />)}</code></pre>
+      <div class="intro-demo"><button type="button" class="intro-like" data-like>♥ <span>0</span></button><small>5 lines. Same button; the framework keeps the page in sync</small></div>
+    </figure>
+  </div>
+  <aside class="intro-jobs" aria-label="What a framework does for you">
+    <h2 class="pixel">Every site needs these jobs done. A framework does them for you:</h2>
+    <ol>
+      {jobs.map(([name, text], i) => <li class:list={[i < 2 ? 'job--ui' : 'job--full']} style={`--i:${i}`}><b class="pixel">{name}</b><span>{text}</span></li>)}
+    </ol>
+    <div class="intro-tiers">
+      <p class="tier--ui"><b class="pixel">UI framework</b> jobs 1–2 <small>React · Vue · Svelte · Angular</small></p>
+      <p class="tier--full"><b class="pixel">Full-stack framework</b> all four <small>Next.js · Nuxt · SvelteKit · Astro</small></p>
+    </div>
+  </aside>
+</section>
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-like]')) {
+    let likes = 0;
+    button.addEventListener('click', () => {
+      likes += 1;
+      button.querySelector('span')!.textContent = String(likes);
+      button.classList.add('liked');
+      button.animate([{transform: 'scale(1.18)'}, {transform: 'scale(1)'}], {duration: 260, easing: 'cubic-bezier(.2,.8,.3,1)'});
+    });
+  }
+</script>
