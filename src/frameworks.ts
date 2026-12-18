@@ -66,7 +66,8 @@ export const frameworks: readonly Framework[] = [
     fact: 'React on its own does not do routing or data loading. That is why Next.js, React Router and TanStack Start exist.',
     script: [
       "First, React, from Meta: still the default for most companies. You describe what the screen should look like, and React works out what to change.",
-      "In the code, state lives in useState and every click re-runs the function. You will see this counter six more times.",
+      "In the code, state lives in useState and every click re-runs the function. On the next slide you will see this counter four more times.",
+      "The idea that made React win: the screen is a function of your data. The cost is that every change re-runs the whole component, which is why React now ships a compiler that skips work it does not need.",
       "85% have used it, 72% would again: the biggest ecosystem and job market.",
     ],
     sources: [['React docs', 'https://react.dev/learn'], ['React 19.3 release', 'https://react.dev/blog/2026/09/09/react-19-3'], ['React Compiler 1.0', 'https://react.dev/blog/2025/10/07/react-compiler-1']],
@@ -209,6 +210,7 @@ export default async function Page() {
     script: [
       "Now the full-stack layer, starting with React’s: Next.js, by Vercel.",
       "This component runs on the server: it reads the database and sends finished HTML.",
+      "Why that matters: the page shows up fast and search engines can read it. The cost is more machinery: servers, caching, and two kinds of components you have to keep apart.",
       "59% have used it, the most of anything here, but only 55% would again. Remember that gap.",
     ],
     sources: [['Next.js docs', 'https://nextjs.org/docs'], ['Next.js 16', 'https://nextjs.org/blog/next-16'], ['Next.js 16.4', 'https://nextjs.org/blog/next-16-4']],
@@ -300,6 +302,7 @@ const list =
     script: [
       "Astro breaks the pattern: it works with any UI framework and sends plain HTML, no JavaScript, by default.",
       "Only the Counter ships JavaScript, and only once it scrolls into view. That is an island.",
+      "Most of a blog post never changes after it loads, so it needs no JavaScript at all. Astro sends that as plain HTML and only wakes up the interactive pieces.",
       "It tops the survey at 94% satisfaction, and this presentation is built with it.",
     ],
     sources: [['Astro docs', 'https://docs.astro.build/'], ['Astro 6', 'https://astro.build/blog/astro-6'], ['Islands architecture', 'https://docs.astro.build/en/concepts/islands/']],
@@ -383,6 +386,7 @@ export default function Page({
     script: [
       "And now the rebel: htmx moves the work back to the server.",
       "The button sends a request, the server replies with a little HTML, and htmx swaps it in. No build step, no components.",
+      "It is the opposite of everything so far: instead of JavaScript building HTML in the browser, the server sends finished HTML. Fewer moving parts, but every click waits for the server.",
       "Great when your backend is Python, Go or PHP; not for rich apps like editors.",
     ],
     sources: [['htmx docs', 'https://htmx.org/docs/'], ['Hypermedia Systems (free book)', 'https://hypermedia.systems/']],
@@ -446,6 +450,11 @@ router.get('/missions',
     sources: [['Remix newsletter #47: Remix 3 is stable', 'https://remix.run/newsletter/47'], ['Remix 3 release candidate', 'https://remix.run/blog/remix-3-release-candidate'], ['Remix 3 beta preview (InfoQ)', 'https://infoq.com/news/2026/07/remix-3-beta-preview']],
   },
 ];
+
+/** Talk structure: four frameworks get their own slide; the rest are grouped on two shared slides. */
+export const featuredSlugs = ['react', 'htmx', 'next-js', 'astro'] as const;
+export const compareSlugs = ['svelte', 'vue', 'solid', 'angular'] as const;
+export const moreSlugs = ['nuxt', 'sveltekit', 'react-router', 'tanstack-start', 'qwik', 'remix-3'] as const;
 
 /** UI framework → the full-stack frameworks built on it (for the map page). */
 export const pairs: readonly {ui: string; uiSlug?: string; stacks: readonly {name: string; slug?: string}[]}[] = [

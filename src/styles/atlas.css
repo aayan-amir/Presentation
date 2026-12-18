@@ -1,53 +1,5 @@
-.what-is-a-framework .experiment{--surface:#e9ede5;--paper:#f3f5ee;--ink:#142b29;--muted:#405754;--line:#1f4a4234;--accent:#006758}
+﻿.what-is-a-framework .experiment{--surface:#e9ede5;--paper:#f3f5ee;--ink:#142b29;--muted:#405754;--line:#1f4a4234;--accent:#006758}
 .pick-a-stack .experiment{--surface:#eaf1c8;--paper:#f6fadf;--ink:#263410;--muted:#4c5b36;--line:#42602644;--accent:#426026}
-.lesson-comparison{margin-top:18px;padding:14px 0;border-top:1px solid var(--color-line);display:flex;gap:clamp(12px,4vw,55px);align-items:baseline}
-.lesson-comparison strong{flex-shrink:0}
-.lesson-comparison p{max-width:68ch;line-height:1.45}
-.atlas{min-height:350px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);border:1px solid var(--line);background:var(--paper)}
-.atlas-visual{display:grid;place-items:center;position:relative;overflow:hidden;min-width:0;min-height:320px;isolation:isolate}
-.atlas-readout{display:flex;flex-direction:column;justify-content:center;gap:23px;padding:clamp(16px,3vw,38px);border-left:1px solid var(--line)}
-.atlas-controls{display:flex;flex-wrap:wrap;gap:7px}
-.atlas-controls button{min-height:44px;border:1px solid var(--line);padding:7px 12px;background:transparent;color:inherit;font-weight:600;font-size:14px;cursor:pointer}
-.atlas-controls button:hover{border-color:var(--ink)}
-.atlas-controls button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.atlas-copy h2{font-size:clamp(25px,3.1vw,44px);line-height:1;letter-spacing:-.055em;margin:0 0 10px}
-.atlas-copy p{font-size:clamp(15px,1.4vw,19px);line-height:1.4;max-width:40ch}
-.atlas-copy a{display:inline-flex;align-items:center;min-height:44px;font-size:14px}
-.atlas-copy [data-copy]+[data-copy]:not([hidden]){animation:atlas-in .28s ease-out both}
-@keyframes atlas-in{from{opacity:.5;transform:translateY(5px)}}
-.atlas-stack .atlas-visual{background:radial-gradient(ellipse at 52% 49%,#d0e1d1,transparent 65%),repeating-linear-gradient(90deg,#23625215 0 1px,transparent 1px 24px),repeating-linear-gradient(#23625215 0 1px,#e2eae0 1px 24px)}
-.layer-scene{position:relative;width:min(100%,550px);height:342px;perspective:860px;pointer-events:none}
-.layer-plane{position:absolute;inset:47% auto auto 50%;width:min(53vw,292px);height:130px;transform:translate(-50%,calc(-50% + var(--lift))) rotateX(53deg) rotateZ(-23deg) scale(var(--zoom,1));transform-origin:center;transition:transform .5s cubic-bezier(.17,.75,.25,1),filter .4s;display:grid;align-content:space-between;padding:12px 17px;color:var(--face-ink,#132722);background:linear-gradient(130deg,#ffffff32,transparent 56%),var(--face);border:1px solid #fff8;border-radius:8px;box-shadow:0 5px 0 var(--edge),0 11px 0 var(--edge),0 24px 32px #071e2944;filter:saturate(.55)}
-.layer-plane span{font:12px "IBM Plex Mono",monospace}
-.layer-plane b{font-size:28px;line-height:.91;letter-spacing:-.06em}
-.layer-plane i{position:absolute;right:17px;bottom:16px;width:28%;height:61%;background:repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 10px),repeating-linear-gradient(currentColor 0 1px,transparent 1px 10px);opacity:.22}
-.plane-platform{--lift:77px;--face:#a5d7c5;--edge:#609a90}
-.plane-ui{--lift:0px;--face:#91bde1;--edge:#5a81a7}
-.plane-app{--lift:-77px;--face:#fbcc73;--edge:#bb8d43}
-[data-active="0"] .plane-platform,[data-active="1"] .plane-ui,[data-active="2"] .plane-app{--zoom:1.1;filter:saturate(1.5)}
-.atlas-choose .atlas-visual{background:repeating-radial-gradient(ellipse at 22% 50%,#24371019 0 1px,transparent 2px 15px),#dbe7ad}
-.choice-map{display:grid;grid-template-columns:1fr .45fr 1.25fr;align-items:center;width:90%;min-width:0;position:relative}
-.choice-dial{grid-area:1/1;justify-self:center;border:1px solid #536722;width:min(100%,135px);aspect-ratio:1;border-radius:50%;display:grid;place-content:center;text-align:center;background:#33471c;color:#f0ffbd;font-size:clamp(16px,3vw,30px);font-weight:600;line-height:1;box-shadow:0 0 0 6px #53672238;z-index:1}
-.choice-branches{position:absolute;width:52%;left:18%;height:1px;background:#536722}
-.choice-orbits{grid-area:1/3;display:grid;gap:8px;z-index:1}
-.choice-orbits span{padding:8px 11px;border:1px solid #819052;background:#e8f1ba;font-weight:600;font-size:clamp(12px,2vw,20px);transition:transform .34s}
-[data-active="0"] .choice-orbits span:nth-child(1),[data-active="1"] .choice-orbits span:nth-child(2),[data-active="2"] .choice-orbits span:nth-child(3),[data-active="3"] .choice-orbits span:nth-child(4){transform:translateX(-10px);background:#33471c;color:#f0ffbd}
-.atlas [hidden],.watch-panel [hidden]{display:none}
-.atlas:has(.atlas-controls[hidden]) .atlas-copy>div+div{margin-top:18px}
-@media(max-width:760px){
-  .atlas,.atlas-languages{grid-template-columns:minmax(0,1fr)}
-  .atlas-readout{border-left:0;border-top:1px solid var(--line);gap:15px}
-  .lesson-comparison{display:grid;gap:5px}
-  .layer-scene{height:246px}
-  .layer-plane{height:110px}.layer-plane b{font-size:22px}
-  .plane-platform{--lift:55px}.plane-app{--lift:-55px}
-}
-@media(prefers-reduced-motion:reduce){
-  .atlas *{animation:none!important;transition:none!important}
-}
-
-
-[data-active="4"] .choice-orbits span:nth-child(5),[data-active="5"] .choice-orbits span:nth-child(6),[data-active="6"] .choice-orbits span:nth-child(7){transform:translateX(-10px);background:#33471c;color:#f0ffbd}
 /* ---- Chapter 1: without vs with a framework, and the four jobs ---- */
 .intro{--ui:#2f8f7f;--full:#e09a2b;display:grid;grid-template-columns:minmax(0,2.7fr) minmax(0,1fr);gap:12px}
 .intro-compare{display:grid;grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);align-items:stretch}
@@ -86,14 +38,29 @@
 [data-stream] .intro-code--with .line{animation-delay:calc(900ms + var(--words) * 70ms + var(--l) * 60ms)}
 [data-stream] .intro-arrow span{animation:rise-in .5s var(--ease-out-expo) both;animation-delay:calc(800ms + var(--words) * 70ms)}
 [data-stream] .intro-jobs li{animation:rise-in .5s var(--ease-out-expo) both;animation-delay:calc(1.1s + var(--i) * 90ms)}
-.lesson[data-slide] .intro-code pre{font-size:17px;padding:16px}
-.lesson[data-slide] .intro-code figcaption b{font-size:20px}
-.lesson[data-slide] .intro-code figcaption span,.lesson[data-slide] .intro-demo small{font-size:16px}
-.lesson[data-slide] .intro-jobs h2{font-size:18px}
-.lesson[data-slide] .intro-jobs li b{font-size:20px}
-.lesson[data-slide] .intro-jobs li span{font-size:17px}
-.lesson[data-slide] .intro-tiers p{font-size:17px}
-.lesson[data-slide] .intro-tiers small{font-size:15px}
+.intro-term{font-family:var(--font-code);color:#6fe3c8}
+/* The answer is the hero: the claim under the question reads as the definition, in full ink */
+.what-is-a-framework .claim{color:var(--color-ink);font-size:clamp(20px,2vw,30px);line-height:1.25}
+.what-is-a-framework .claim::before{content:"Answer";display:block;margin-bottom:6px;font:13px var(--font-pixel);color:var(--color-accent)}
+.lesson[data-slide].what-is-a-framework .claim{font-size:34px}
+.lesson[data-slide].what-is-a-framework .claim::before{font-size:16px}
+.lesson[data-slide] .intro-code pre{font-size:21px;padding:16px 22px}
+/* Slide mode: code pair full width on top, the four jobs as one strip underneath */
+.lesson[data-slide] .intro{grid-template-columns:minmax(0,1fr)}
+.lesson[data-slide] .intro-compare{grid-template-columns:minmax(0,1.15fr) 40px minmax(0,1fr)}
+.lesson[data-slide] .intro-jobs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.3fr);gap:12px;padding:14px 16px;align-items:stretch}
+.lesson[data-slide] .intro-jobs h2{display:none}
+.lesson[data-slide] .intro-jobs ol{display:contents}
+.lesson[data-slide] .intro-jobs li{grid-template-columns:34px 1fr;align-content:center}
+.lesson[data-slide] .intro-jobs li::before{width:34px;height:34px;font-size:17px}
+.lesson[data-slide] .intro-tiers{margin:0;padding:0 0 0 14px;border-top:0;border-left:1px solid var(--line);align-content:center}
+.lesson[data-slide] .intro-code figcaption b{font-size:24px}
+.lesson[data-slide] .intro-code figcaption span,.lesson[data-slide] .intro-demo small{font-size:19px}
+.lesson[data-slide] .intro-jobs h2{font-size:20px}
+.lesson[data-slide] .intro-jobs li b{font-size:24px}
+.lesson[data-slide] .intro-jobs li span{font-size:19px}
+.lesson[data-slide] .intro-tiers p{font-size:20px}
+.lesson[data-slide] .intro-tiers small{font-size:17px}
 @media(max-width:1100px){.intro{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){
   .intro-compare{grid-template-columns:minmax(0,1fr);gap:0}
@@ -101,4 +68,3 @@
   .intro-code pre{font-size:12.5px;padding:12px 14px}
   .intro-demo{padding:10px 14px}
 }
-.choice-orbits{gap:6px}.choice-orbits span{padding:6px 10px;font-size:clamp(12px,1.5vw,17px)}

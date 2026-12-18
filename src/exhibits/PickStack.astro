@@ -1,6 +1,7 @@
 ---
 // Chapter 18: every situation and its pick on one screen (no clicking while presenting), plus the
 // question students always ask: what should I learn first?
+import {hrefFor} from '../chapters';
 const picks = [
   ['Content site: blog, docs, portfolio', 'Astro', 'astro'],
   ['React app with lots of data', 'Next.js', 'next-js'],
@@ -19,7 +20,7 @@ const picks = [
     <div class="pick-row pick-head pixel" role="row"><span role="columnheader">If your project is…</span><span role="columnheader">start with</span></div>
     {picks.map(([situation, pick, slug], i) => <div class="pick-row" role="row" style={`--i:${i}`}>
       <span role="cell">{situation}</span>
-      <a role="cell" class="pick-choice pixel" href={`/chapters/${slug}/`}>{pick}</a>
+      <a role="cell" class="pick-choice pixel" href={hrefFor(slug)}>{pick}</a>
     </div>)}
   </div>
   <aside class="pick-learn">

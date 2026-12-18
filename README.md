@@ -1,6 +1,6 @@
 # Modern Web Frameworks
 
-An interactive tour of the web frameworks people use today, the ones to watch, and how to choose. The 3D terminal opens 18 chapters: what a framework is, a map of the landscape, one page per framework (React, Vue, Angular, Svelte, Solid, htmx, Next.js, Nuxt, SvelteKit, Astro, React Router, Qwik, TanStack Start, Remix 3), real survey data and a wrap-up.
+An interactive tour of the web frameworks people use today, the ones to watch, and how to choose. The 3D terminal opens 11 chapters: what a framework is, a map of the landscape, deep dives on React, htmx, Next.js and Astro, one slide comparing Svelte, Vue, Solid and Angular, one covering Nuxt, SvelteKit, React Router, TanStack Start, Qwik and Remix 3, real survey data and a wrap-up.
 
 ## Preview
 
@@ -32,5 +32,5 @@ On projector-sized screens each chapter is laid out at a fixed slide width and s
 
 The editable model lives at `art/terminal.blend`. The Blender script in the same directory regenerates the GLB from the model recipe and produces transparent poster renders in `review/`. The packaged WebP posters use those source renders. The selected CRT artwork and the three frames for each exhibit come from the approved media archive.
 
-Framework pages come from `src/frameworks.ts` (facts, code sample, fit, survey numbers, spoken script, sources); `src/chapters.ts` adds the intro, map, survey and wrap-up around them. The CRT screen animations are drawn live by `src/terminal/crt.ts`. After changing chapters, build, run `npx astro preview --port 4322` and then `node art/capture_posters.mjs` to re-capture the poster stills.
+Framework data comes from `src/frameworks.ts` (facts, code sample, fit, survey numbers, spoken script, sources). Its `featuredSlugs`, `compareSlugs` and `moreSlugs` decide which frameworks get their own slide and which share one; `src/chapters.ts` builds the 11 slides from them and `hrefFor` links each framework to wherever it is covered. The CRT screen animations are drawn live by `src/terminal/crt.ts`. After changing chapters, build, run `npx astro preview --port 4322` and then `node art/capture_posters.mjs` to re-capture the poster stills.
 

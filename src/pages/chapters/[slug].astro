@@ -7,7 +7,9 @@ import Survey from '../../exhibits/Survey.astro';
 import References from '../../exhibits/References.astro';
 import Vocabulary from '../../exhibits/Vocabulary.astro';
 import PickStack from '../../exhibits/PickStack.astro';
-import {chapters, frameworkGroups, route, home} from '../../chapters';
+import UiCompare from '../../exhibits/UiCompare.astro';
+import AlsoWorth from '../../exhibits/AlsoWorth.astro';
+import {chapters, frameworkGroups, route, home, hrefFor} from '../../chapters';
 import '../../styles/lesson.css';
 import '../../styles/atlas.css';
 import '../../styles/framework.css';
@@ -15,10 +17,10 @@ export function getStaticPaths(){
   return chapters.map(chapter=>({params:{slug:chapter.slug},props:{chapter}}));
 }
 const {chapter}=Astro.props;
-const {index, slug, notes, framework}=chapter;
+const {index, slug, framework}=chapter;
 const earlier=chapters[index-1], later=chapters[index+1];
 const uiSlugs: Record<string,string> = {React:'react', Vue:'vue', Svelte:'svelte', 'React (Solid too)':'react'};
-const builtOnHref = framework?.builtOn && uiSlugs[framework.builtOn] ? `/chapters/${uiSlugs[framework.builtOn]}/` : undefined;
+const builtOnHref = framework?.builtOn && uiSlugs[framework.builtOn] ? hrefFor(uiSlugs[framework.builtOn]) : undefined;
 ---
 <Layout title={`${chapter.title} — Modern Web Frameworks`} description={chapter.claim}>
   <main class:list={['lesson',`kind-${chapter.kind}`,slug]} data-lesson={String(index)} data-slug={slug} data-prev={earlier&&route(earlier)} data-next={later&&route(later)}
@@ -37,9 +39,11 @@ const builtOnHref = framework?.builtOn && uiSlugs[framework.builtOn] ? `/chapter
         <p class="claim">{chapter.claim}</p>
       </section>
       {chapter.kind==='intro' && <Intro />}
-      {chapter.kind==='intro' && <Vocabulary />}
       {chapter.kind==='map' && <FrameworkMap />}
+      {chapter.kind==='map' && <Vocabulary />}
       {framework && <FrameworkPage fw={framework} builtOnHref={builtOnHref} />}
+      {chapter.kind==='compare' && <UiCompare />}
+      {chapter.kind==='more' && <AlsoWorth />}
       {chapter.kind==='survey' && <Survey />}
       {chapter.kind==='choose' && <PickStack />}
       {chapter.kind==='refs' && <References />}

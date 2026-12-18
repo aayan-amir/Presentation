@@ -31,21 +31,21 @@ const jobs = [
   ['Components', 'Build pages from reusable pieces, like LEGO.'],
   ['Data → screen', 'Change the data and the page updates itself.'],
   ['Routing', 'Every page gets its own URL.'],
-  ['Rendering & data', 'Build pages in the browser, on a server or ahead of time.'],
+  ['Rendering', 'Build pages in the browser, on a server or ahead of time, and load their data.'],
 ] as const;
 ---
 <section class="experiment intro" aria-label="A web framework, shown">
   <div class="intro-compare">
     <figure class="intro-code intro-code--without">
-      <figcaption><b class="pixel">Without a framework</b><span>You do every step yourself</span></figcaption>
+      <figcaption><b class="pixel">Without a framework</b><span>Your code runs everything, step by step</span></figcaption>
       <pre><code>{without.map((line, i) => <span class="line" style={`--l:${i}`} set:html={line || ' '} />)}</code></pre>
-      <div class="intro-demo"><button type="button" class="intro-like" data-like>♥ <span>0</span></button><small>9 lines, and every new feature means more updates by hand</small></div>
+      <div class="intro-demo"><button type="button" class="intro-like" data-like>♥ <span>0</span></button><small>Every change to the data means updating the page by hand</small></div>
     </figure>
     <div class="intro-arrow" aria-hidden="true"><span>→</span></div>
     <figure class="intro-code intro-code--with">
-      <figcaption><b class="pixel">With a framework</b><span>You describe the result</span></figcaption>
+      <figcaption><b class="pixel">With a framework</b><span>You write the piece. The framework calls it</span></figcaption>
       <pre><code>{withFw.map((line, i) => <span class="line" style={`--l:${i}`} set:html={line || ' '} />)}</code></pre>
-      <div class="intro-demo"><button type="button" class="intro-like" data-like>♥ <span>0</span></button><small>5 lines. Same button; the framework keeps the page in sync</small></div>
+      <div class="intro-demo"><button type="button" class="intro-like" data-like>♥ <span>0</span></button><small>You never call <span class="intro-term">Like()</span>. React does, every time likes changes<br/><span class="intro-term">useState</span> = a value the framework watches</small></div>
     </figure>
   </div>
   <aside class="intro-jobs" aria-label="What a framework does for you">

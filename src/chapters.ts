@@ -1,6 +1,6 @@
-import {frameworks, tiers, type Framework} from './frameworks';
+import {frameworks, tiers, featuredSlugs, compareSlugs, moreSlugs, type Framework} from './frameworks';
 
-type Kind = 'intro' | 'map' | 'framework' | 'survey' | 'choose' | 'refs';
+type Kind = 'intro' | 'map' | 'framework' | 'compare' | 'more' | 'survey' | 'choose' | 'refs';
 /** script: what you say (it walks the screen); qa: prepared answers, not part of the timed talk. */
 interface Notes {script: readonly string[]; sources: readonly (readonly [string, string])[]; qa?: readonly string[]}
 export interface Chapter {
@@ -24,13 +24,12 @@ export interface Chapter {
 const opening: Omit<Chapter, 'index' | 'atmosphere'>[] = [
   {
     slug: 'what-is-a-framework', title: 'What is a web framework?', discipline: 'Start here', screen: 'WEB FRAMEWORKS', kind: 'intro', seconds: 80,
-    claim: 'Pre-written code that does the jobs every website needs, so you only write the part that makes yours different.',
+    claim: 'Code that calls your code. You write the pieces; the framework runs the page. (You call a library. A framework calls you.)',
     notes: {
       script: [
-        'A web framework is pre-written code that does the jobs every website needs, so you only write the part that makes your site different.',
-        'Here is the same like button twice. On the left, plain JavaScript: you find the button, listen for clicks and update the page yourself, step by step. On the right, with a framework, you just describe what the button shows, and the framework keeps the page in sync. Both buttons work, try them.',
+        'A web framework is code that calls your code. You write the pieces, and the framework decides when to run them. That is the difference from a library: you call a library, but a framework calls you.',
+        'Here is the same like button twice. On the left, plain JavaScript: you find the button, listen for clicks and update the page yourself, step by step. On the right, you only describe what the button shows. Notice you never call Like yourself: React calls it every time the likes change, and keeps the page in sync.',
         'The card lists the four jobs it takes off your hands. UI frameworks like React do the first two; full-stack frameworks like Next.js do all four.',
-        'Along the bottom are the words you will see on every page: built in the browser, by a server per visit, or once ahead of time, islands, and hydration. The rest you can read when they come up.',
         'My point today: there is no best framework, only the best fit for what your site mostly does.',
       ],
       sources: [['MDN: Introduction to client-side frameworks', 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Frameworks_libraries/Introduction']],
@@ -44,21 +43,47 @@ const opening: Omit<Chapter, 'index' | 'atmosphere'>[] = [
         'Here is the whole landscape on one screen. Each row is a UI framework, and the arrow points to the full-stack frameworks built on it.',
         'React has three serious options: Next.js, React Router and TanStack Start. Vue has Nuxt. Svelte has SvelteKit.',
         'And a few do their own thing: Astro works with any UI framework, while Qwik and Remix 3 bring their own.',
+        'Along the bottom are the words you will see on every framework page: built in the browser, by a server per visit, or once ahead of time, islands, and hydration. The rest you can read when they come up.',
       ],
       sources: [],
     },
   },
 ];
 
-// The eyebrow shows where the room is in the run of framework slides, e.g. 'UI framework 3/6'.
-const fromFramework = (fw: Framework, _: number, all: readonly Framework[]): Omit<Chapter, 'index' | 'atmosphere'> => {
-  const group = all.filter(other => other.tier === fw.tier);
-  const position = `${group.indexOf(fw) + 1}/${group.length}`;
+const fw = (slug: string) => frameworks.find(f => f.slug === slug)!;
+const fromFramework = (slug: string): Omit<Chapter, 'index' | 'atmosphere'> => {
+  const f = fw(slug);
   return {
-  slug: fw.slug, title: fw.name, // A library like htmx is counted in the UI run but not called a framework; its badge says what it is.
-  discipline: `${fw.kindLabel ? 'UI layer' : tiers[fw.tier].label} ${position} · ${fw.tagline}`, screen: fw.name.toUpperCase(),
-  claim: fw.bigIdea, kind: 'framework', framework: fw, seconds: 50, notes: {script: fw.script, sources: fw.sources},
+  slug: f.slug, title: f.name,
+  discipline: `${f.kindLabel ?? tiers[f.tier].label} · ${f.tagline}`, screen: f.name.toUpperCase(),
+  claim: f.bigIdea, kind: 'framework', framework: f, seconds: 50, notes: {script: f.script, sources: f.sources},
   };
+};
+const sourcesOf = (slugs: readonly string[]) => slugs.flatMap(slug => fw(slug).sources.slice(0, 1).map(([title, link]) => [title, link] as const));
+
+const compare: Omit<Chapter, 'index' | 'atmosphere'> = {
+  slug: 'ui-frameworks', title: 'Same job, different style', discipline: 'UI frameworks · beyond React', screen: 'SAME JOB', kind: 'compare', seconds: 60,
+  claim: 'Svelte, Vue, Solid and Angular all build the same counter. What differs is how much you write and how the page updates.',
+  notes: {
+    script: [
+      'Here is React’s counter written in the other four big UI frameworks.',
+      'Svelte is a compiler, so it needs the least code. Vue uses templates that read like HTML. Solid looks like React, but the function runs only once and signals update just the text. Angular is Google’s all-in-one platform, built for big teams.',
+      'Same job every time. Pick the style your team likes; the numbers at the bottom show how much their users like them.',
+    ],
+    sources: sourcesOf(compareSlugs),
+  },
+};
+const more: Omit<Chapter, 'index' | 'atmosphere'> = {
+  slug: 'also-worth-knowing', title: 'Also worth knowing', discipline: 'Six more names you will hear', screen: 'ALSO KNOW', kind: 'more', seconds: 50,
+  claim: 'Each one is a twist on something you have already seen today.',
+  notes: {
+    script: [
+      'Six more names you will hear, each a twist on something we have seen.',
+      'Nuxt and SvelteKit are Next.js for Vue and for Svelte. React Router and TanStack Start are two more full-stack options for React.',
+      'And two new ideas to watch: Qwik skips hydration entirely, and Remix 3 dropped React to build on plain web standards.',
+    ],
+    sources: sourcesOf(moreSlugs),
+  },
 };
 
 const closing: Omit<Chapter, 'index' | 'atmosphere'>[] = [
@@ -107,24 +132,28 @@ const closing: Omit<Chapter, 'index' | 'atmosphere'>[] = [
 
 /** Speaking pace and per-screen allowances used for every timing in the talk (see art/talk_timing.ts). */
 export const WORDS_PER_MINUTE = 125; // a realistic classroom pace, not a fast read-through
-export const SCREEN_SECONDS: Record<Kind, number> = {intro: 15, map: 10, framework: 15, survey: 10, choose: 10, refs: 5}; // framework: walking through the code
+export const SCREEN_SECONDS: Record<Kind, number> = {intro: 15, map: 10, framework: 15, compare: 25, more: 15, survey: 10, choose: 10, refs: 5}; // framework: walking through the code
 export const TRANSITION_SECONDS = 2;
 const timed = (chapter: Omit<Chapter, 'index' | 'atmosphere'>) => {
   const words = chapter.notes.script.join(' ').split(/\s+/).filter(Boolean).length;
   return {...chapter, seconds: Math.round(words / WORDS_PER_MINUTE * 60) + SCREEN_SECONDS[chapter.kind] + TRANSITION_SECONDS};
 };
 
-const tierOrder = ['ui', 'fullstack', 'upcoming'];
-const ordered = [...frameworks].sort((a, b) => tierOrder.indexOf(a.tier) - tierOrder.indexOf(b.tier));
-export const chapters: readonly Chapter[] = [...opening, ...ordered.map(fromFramework), ...closing]
+// 11 slides: definition, map, React, the other UI frameworks, htmx, Next.js, Astro, the rest, survey, pick, questions.
+const middle = [fromFramework('react'), compare, fromFramework('htmx'), fromFramework('next-js'), fromFramework('astro'), more];
+export const chapters: readonly Chapter[] = [...opening, ...middle, ...closing]
   .map((chapter, index) => ({...timed(chapter), index, atmosphere: index % 2 ? 'cool' : 'warm'}));
 
 export const route = (chapter: Chapter) => `/chapters/${chapter.slug}/`;
 export const home = (chapter: Chapter) => `/?chapter=${chapter.slug}`;
 export const asset = (chapter: Chapter, kind: 'poster') => `/lesson/${chapter.slug}-${kind}.webp`;
-const bySlug = (slug: string) => chapters.find(chapter => chapter.slug === slug)!;
-export const frameworkLinks = frameworks.map(fw => [fw.name, route(bySlug(fw.slug))] as const);
+/** Where a framework is covered: its own slide, or its card on a shared slide. */
+export const hrefFor = (slug: string) =>
+  (featuredSlugs as readonly string[]).includes(slug) ? `/chapters/${slug}/`
+  : (compareSlugs as readonly string[]).includes(slug) ? `/chapters/${compare.slug}/#${slug}`
+  : `/chapters/${more.slug}/#${slug}`;
+export const frameworkLinks = frameworks.map(f => [f.name, hrefFor(f.slug)] as const);
 export const frameworkGroups = (['ui', 'fullstack', 'upcoming'] as const).map(tier => ({
   label: tiers[tier].label,
-  links: frameworks.filter(fw => fw.tier === tier).map(fw => [fw.name, route(bySlug(fw.slug))] as const),
+  links: frameworks.filter(f => f.tier === tier).map(f => [f.name, hrefFor(f.slug)] as const),
 }));

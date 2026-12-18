@@ -19,6 +19,8 @@ function mount(page:HTMLElement){
     // clicking a demo button; only text fields keep the keys for themselves.
     if(event.target instanceof Element && event.target.closest('input,select,textarea,video,[contenteditable]'))return;
     const key=event.key.toLowerCase();
+    // B (for boom) on the last slide runs the hammer finale.
+    if(key==='b'&&page.querySelector('[data-smash]')){event.preventDefault();startSmash();return;}
     // S opens the speaker notes for this chapter in a separate window (for the laptop screen).
     if(key==='s'){event.preventDefault();window.open(`/notes/#${page.dataset.slug}`,'speaker-notes','popup,width=720,height=900');return;}
     // PageDown/PageUp scroll the page first and only change chapter at the bottom/top,
@@ -31,6 +33,9 @@ function mount(page:HTMLElement){
     const destination=['n','pagedown','arrowright'].includes(key)?page.dataset.next:['p','pageup','arrowleft'].includes(key)?page.dataset.prev:undefined;
     if(destination){event.preventDefault();location.assign(destination);}
   });
+  // The finale's code only loads when it is used.
+  const startSmash=()=>{import('./smash').then(module=>module.smash(page));};
+  page.querySelector('[data-smash]')?.addEventListener('click',startSmash);
   fitToScreen(page);
   let motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
   try{
@@ -52,54 +57,6 @@ function mount(page:HTMLElement){
     }));
     page.style.setProperty('--words',String(words.length));
     page.dataset.stream='';
-  }
-  for (const exhibit of page.querySelectorAll<HTMLElement>('[data-switch]')) {
-    const controls = [...exhibit.querySelectorAll<HTMLButtonElement>('[data-switch-button]')];
-    const copy = exhibit.querySelectorAll<HTMLElement>('[data-copy]');
-    const scenes = exhibit.querySelectorAll<HTMLElement>('[data-scene]');
-    for (const item of copy) item.hidden = item.dataset.copy !== exhibit.dataset.active;
-    exhibit.querySelector<HTMLElement>('.atlas-controls')?.removeAttribute('hidden');
-    for (const control of controls) {
-      control.addEventListener('click', () => {
-        const active = control.dataset.switchButton;
-        exhibit.dataset.active = active;
-        for (const item of controls) item.setAttribute('aria-pressed', String(item === control));
-        for (const item of copy) item.hidden = item.dataset.copy !== active;
-        for (const scene of scenes) scene.hidden = scene.dataset.scene !== active;
-      });
-    }
-  }
-  const inventory=page.querySelector<HTMLFormElement>('[data-inventory]');
-  if(inventory){
-    const filter=inventory.querySelector('select')!;
-    const link=page.querySelector<HTMLAnchorElement>('[data-inventory-link]')!;
-    const allowed=new Set(['all','active','archived']);
-    function display(){
-      const status=new URLSearchParams(location.search).get('status')||'all';
-      filter.value=allowed.has(status)?status:'all';
-      for(const row of page.querySelectorAll<HTMLElement>('[data-mission]'))row.hidden=filter.value!=='all'&&row.dataset.mission!==filter.value;
-      link.href=location.href;
-    }
-    inventory.addEventListener('submit',event=>{
-      event.preventDefault();
-      const url=new URL(location.href);
-      if(filter.value==='all')url.searchParams.delete('status');
-      else url.searchParams.set('status',filter.value);
-      url.hash='tanstack-start';
-      history.pushState({},'',url);
-      display();
-    });
-    window.addEventListener('popstate',display);
-    display();
-  }
-  const survey=page.querySelector('[data-survey]');
-  if(survey){
-    const buttons=[...survey.querySelectorAll<HTMLButtonElement>('[data-metric]')];
-    const panels=[...survey.querySelectorAll<HTMLElement>('[data-chart]')];
-    buttons.forEach(button=>button.addEventListener('click',()=>{
-      buttons.forEach(control=>control.setAttribute('aria-pressed',String(control===button)));
-      panels.forEach(panel=>{panel.hidden=panel.dataset.chart!==button.dataset.metric;});
-    }));
   }
 }
 

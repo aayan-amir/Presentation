@@ -2,7 +2,8 @@
 // Chapter 2: every UI framework and its full-stack partners, all visible at once (no clicking
 // needed while presenting). Each name links to its chapter.
 import {pairs} from '../frameworks';
-const href = (slug?: string) => slug ? `/chapters/${slug}/` : undefined;
+import {hrefFor} from '../chapters';
+const href = (slug?: string) => slug ? hrefFor(slug) : undefined;
 ---
 <section class="experiment map-static" aria-label="UI frameworks and their full-stack partners">
   <div class="map-heads pixel" aria-hidden="true"><span>UI framework</span><span></span><span>Full-stack partner</span></div>

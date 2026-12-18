@@ -46,8 +46,9 @@ test('framework menu works; map and survey make their point without clicks', asy
   await page.goto('/');
   await page.getByText('Frameworks',{exact:true}).click();
   await page.getByRole('link',{name:'TanStack Start'}).click();
-  await expect(page).toHaveURL(/\/chapters\/tanstack-start\/$/);
-  await expect(page.getByText('Too new for the 2025 survey')).toBeVisible();
+  // Frameworks without their own slide link to their card on a shared slide.
+  await expect(page).toHaveURL(/\/chapters\/also-worth-knowing\/#tanstack-start$/);
+  await expect(page.locator('#tanstack-start')).toContainText('Too new for the 2025 survey');
   await page.goto('/chapters/the-map/');
   // Every pair is visible at once: no clicking needed while presenting.
   await expect(page.locator('.map-row')).toHaveCount(7);
@@ -61,10 +62,14 @@ test('framework menu works; map and survey make their point without clicks', asy
 });
 
 test('every framework page shows its own code sample',async({page})=>{
-  for(const [slug,snippet] of [['react','useState'],['vue','ref(0)'],['svelte','$state'],['htmx','hx-post'],['astro','client:visible']]){
+  for(const [slug,snippet] of [['react','useState'],['htmx','hx-post'],['next-js','getMissions'],['astro','client:visible']]){
     await page.goto(`/chapters/${slug}/`);
     await expect(page.locator('.fw-code code')).toContainText(snippet);
   }
+  // The other UI frameworks share one slide: the same counter, four ways.
+  await page.goto('/chapters/ui-frameworks/');
+  for(const [slug,snippet] of [['svelte','$state'],['vue','ref(0)'],['solid','createSignal'],['angular','signal(0)']])
+    await expect(page.locator(`#${slug} .cmp-code`)).toContainText(snippet);
 });
 
 test.describe('without JavaScript',()=>{
@@ -73,7 +78,8 @@ test.describe('without JavaScript',()=>{
     await page.goto('/');
     await page.getByRole('link',{name:'Start chapter 01'}).click();
     await expect(page.getByRole('heading',{level:1})).toHaveText('What is a web framework?');
-    await expect(page.getByRole('heading',{name:'HTML · CSS · JavaScript'})).toBeVisible();
+    await expect(page.getByText('Code that calls your code',{exact:false})).toBeVisible();
+    await expect(page.getByText('Without a framework')).toBeVisible();
     await page.locator('a[rel="next"]').click();
     await expect(page.getByRole('heading',{level:1})).toHaveText('The map');
   });

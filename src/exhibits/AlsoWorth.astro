@@ -1,0 +1,32 @@
+---
+// One slide for the frameworks that are variations on what the talk already showed:
+// each gets a one-line "think of it as", its big idea and where it stands today.
+import {frameworks, moreSlugs} from '../frameworks';
+const twist: Record<string, string> = {
+  nuxt: 'Next.js, for Vue',
+  sveltekit: 'Next.js, for Svelte',
+  'react-router': 'Full-stack React, built around forms and URLs',
+  'tanstack-start': 'Full-stack React where TypeScript checks every URL',
+  qwik: 'No hydration: the page resumes where the server stopped',
+  'remix-3': 'No React at all, just web-standard Request and Response',
+};
+const groups = [
+  {label: 'More full-stack partners', slugs: moreSlugs.slice(0, 4)},
+  {label: 'New ideas to watch', slugs: moreSlugs.slice(4)},
+];
+const bySlug = (slug: string) => frameworks.find(f => f.slug === slug)!;
+---
+<section class="experiment more" aria-label="Also worth knowing">
+  {groups.map((group, g) => <div class:list={['more-group', `more-group--${g}`]}>
+    <h2 class="more-label pixel">{group.label}</h2>
+    <div class="more-cards">
+      {group.slugs.map((slug, i) => { const fw = bySlug(slug); return <article id={slug} class="more-card" style={`--fw:${fw.color};--i:${g * 4 + i}`}>
+        <h3 class="pixel">{fw.name}</h3>
+        <p class="more-twist">{twist[slug]}</p>
+        <p class="more-status">{fw.status}</p>
+        {fw.survey ? <p class="more-survey"><b class="pixel">{fw.survey.satisfaction}%</b> would use again{fw.survey.label ? ` (${fw.survey.label})` : ''}</p>
+          : <p class="more-survey">Too new for the 2025 survey</p>}
+      </article>; })}
+    </div>
+  </div>)}
+</section>

@@ -1,0 +1,32 @@
+---
+// One slide for the other UI frameworks: the same counter React showed, written four ways,
+// so the room compares style directly instead of sitting through four separate pages.
+import {frameworks, compareSlugs} from '../frameworks';
+import {highlight} from './highlight';
+const partner: Record<string, string> = {svelte: 'SvelteKit', vue: 'Nuxt', solid: 'SolidStart', angular: 'built in'};
+const how: Record<string, string> = {
+  svelte: 'A compiler: $state marks the value, the build does the rest',
+  vue: 'HTML-like template; count++ just works because count is reactive',
+  solid: 'Looks like React, but the function runs once; signals update the text',
+  angular: 'Google’s all-in-one platform: a class, a template and a signal',
+};
+const cards = compareSlugs.map(slug => {
+  const fw = frameworks.find(f => f.slug === slug)!;
+  const lines = highlight(fw.code);
+  return {fw, lines, count: fw.code.split('\n').filter(l => l.trim()).length};
+});
+---
+<section class="experiment cmp" aria-label="The same counter in four UI frameworks">
+  {cards.map(({fw, lines, count}, i) => <article id={fw.slug} class="cmp-card" style={`--fw:${fw.color};--fw-ink:${fw.ink};--i:${i}`}>
+    <header class="cmp-head">
+      <h2 class="pixel">{fw.name}</h2>
+      <span class="cmp-lines pixel">{count} lines</span>
+    </header>
+    <pre class="cmp-code"><code>{lines.map((line, l) => <span class="line" style={`--l:${l}`} set:html={line || ' '} />)}</code></pre>
+    <p class="cmp-how">{how[fw.slug]}</p>
+    <footer class="cmp-foot">
+      {fw.survey && <span><b class="pixel">{fw.survey.satisfaction}%</b> would use again</span>}
+      <span>Full-stack: <b>{partner[fw.slug]}</b></span>
+    </footer>
+  </article>)}
+</section>

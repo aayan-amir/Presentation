@@ -1,7 +1,7 @@
 // Live CRT programs: one small animated scene per chapter, drawn on a 2D canvas
 // that scene.ts maps onto the terminal's screen. Everything is code — no video.
 import type {Chapter} from '../chapters';
-import {pairs} from '../frameworks';
+import {pairs, frameworks, compareSlugs, moreSlugs} from '../frameworks';
 import survey from '../survey.json';
 
 type Ctx = CanvasRenderingContext2D;
@@ -13,6 +13,8 @@ const fixed: Record<string, Palette> = {
   'the-map':             {bg:'#14110e', fg:'#f5ecdf', dim:'#4a3f33', accent:'#ff9a52', hot:'#5fd4ff'},
   'usage-and-satisfaction': {bg:'#0d1726', fg:'#e6f0ff', dim:'#263d5c', accent:'#7fb2ff', hot:'#ff7021'},
   'references':          {bg:'#120d0a', fg:'#fff3e6', dim:'#4a3a2e', accent:'#ff7021', hot:'#ffd29a'},
+  'ui-frameworks':       {bg:'#10131c', fg:'#eef1f8', dim:'#2b3247', accent:'#ff8a4c', hot:'#ff7021'},
+  'also-worth-knowing':  {bg:'#151020', fg:'#f1ecff', dim:'#3a3052', accent:'#b79cff', hot:'#ff7021'},
   'pick-a-stack':        {bg:'#141d08', fg:'#f0ffbd', dim:'#34461a', accent:'#c8f05a', hot:'#ff7021'},
 };
 /** CRT colours for a chapter: frameworks glow in their own colour on a deep tint of it. */
@@ -48,27 +50,27 @@ function label(ctx:Ctx, text:string, x:number, y:number, size:number, color:stri
   font(ctx,size); ctx.fillStyle=color; ctx.textAlign=align; ctx.textBaseline='middle'; ctx.fillText(text,x,y); ctx.textAlign='left';
 }
 
-// 01 · Without vs with: on the left every click is four manual steps ticking off one by one;
-// on the right the framework's counter just updates itself, so the right side keeps pulling ahead.
+// 01 · Without vs with: both buttons count the same clicks at the same speed. The difference is
+// who does the work: by hand you write four steps per update; with a framework you write none.
 function stack(ctx:Ctx, p:Palette, t:number) {
-  const cycle=4, k=loop(t,cycle), round=Math.floor(t/cycle);
-  const steps=['FIND BUTTON','LISTEN FOR CLICK','UPDATE TEXT','UPDATE STYLE'], soft=mix(p.fg,p.bg,.55);
-  // Left panel: by hand
+  const cycle=4, k=loop(t,cycle), likes=Math.floor(t/cycle)+(k>.7?1:0);
+  const steps=['FIND BUTTON','LISTEN FOR CLICK','UPDATE TEXT','UPDATE STYLE'], soft=mix(p.fg,p.bg,.45);
+  const pop=1-ease((k-.7)*5), scale=k>.7?1+pop*.15:1;
+  const heart=(x:number,color:string)=>{ctx.save(); ctx.translate(x,362); ctx.scale(scale,scale); label(ctx,'♥ '+likes,0,0,36,color,'center'); ctx.restore();};
+  // Left panel: by hand — the steps tick off before the count changes
   box(ctx,36,150,336,300,p.dim,'#00000040');
   label(ctx,'BY HAND',56,180,20,p.hot);
-  steps.forEach((step,i)=>{const done=k*4.4>i+.6, active=!done&&k*4.4>i, y=226+i*40;
-    label(ctx,(done?'✓ ':active?'▶ ':'· ')+step,56,y,16,done?p.fg:active?p.hot:soft);});
-  const leftCount=round+(k*4.4>2.6?1:0);
-  label(ctx,'♥ '+leftCount,204,410,30,p.fg,'center');
-  // Right panel: with a framework
-  const pulse=1-ease(loop(t,1)*3);
+  steps.forEach((step,i)=>{const done=k*5>i+.7, active=!done&&k*5>i, y=214+i*30;
+    label(ctx,(done?'✓ ':active?'▶ ':'· ')+step,56,y,14,done?p.fg:active?p.hot:soft);});
+  heart(204,p.fg);
+  label(ctx,'YOU WRITE: 4 STEPS',204,412,17,p.hot,'center');
+  // Right panel: with a framework — same click, same count, nothing to write
   box(ctx,396,150,336,300,p.accent,'#9fe0c41a');
   label(ctx,'FRAMEWORK',416,180,20,p.accent);
-  label(ctx,'<button>♥ {likes}</button>',416,226,14,p.fg);
-  label(ctx,'IT JUST UPDATES',416,262,14,soft);
-  ctx.save(); ctx.translate(564,360); ctx.scale(1+pulse*.18,1+pulse*.18);
-  label(ctx,'♥ '+Math.floor(t),0,0,48,pulse>.3?p.hot:p.accent,'center'); ctx.restore();
-  label(ctx,'YOU DESCRIBE · IT SYNCS',564,424,13,soft,'center');
+  label(ctx,'<button>♥ {likes}</button>',416,218,14,p.fg);
+  label(ctx,'FRAMEWORK UPDATES IT',416,250,14,soft);
+  heart(564,p.accent);
+  label(ctx,'YOU WRITE: 0 STEPS',564,412,17,p.accent,'center');
 }
 
 // 07 · Two series race: usage climbs, satisfaction overtakes.
@@ -123,6 +125,28 @@ function frameworkProgram(ctx:Ctx, p:Palette, t:number, chapter:Chapter) {
   } else label(ctx,fw.status.toUpperCase().slice(0,44),36,452,14,p.accent);
 }
 
+// Same job, different style · lines needed for one counter, bar by bar, in each framework's colour.
+const counterRows=['react',...compareSlugs].map(slug=>{const f=frameworks.find(x=>x.slug===slug)!;
+  return {name:f.name.toUpperCase(),color:f.color,lines:f.code.split('\n').filter(l=>l.trim()).length};});
+function compareProgram(ctx:Ctx, p:Palette, t:number) {
+  const k=loop(t,10), max=Math.max(...counterRows.map(r=>r.lines));
+  label(ctx,'LINES FOR ONE COUNTER',40,178,20,p.accent);
+  counterRows.forEach((row,i)=>{const y=212+i*50, g=ease((k*10-i*.12)/.5)*(1-ease((k-.94)*18));
+    label(ctx,row.name,40,y+16,18,p.fg); ctx.fillStyle=p.dim; ctx.fillRect(220,y,420,32);
+    ctx.fillStyle=row.color; ctx.fillRect(220,y,420*row.lines/max*g,32);
+    label(ctx,String(Math.round(row.lines*g)),660,y+16,18,p.fg);});
+}
+
+// Also worth knowing · six names; each lights up in turn with its one-line twist.
+const moreRows=moreSlugs.map(slug=>{const f=frameworks.find(x=>x.slug===slug)!;return {name:f.name.toUpperCase(),color:f.color,tag:f.tagline.toUpperCase()};});
+function moreProgram(ctx:Ctx, p:Palette, t:number) {
+  const active=Math.floor(t/1.4)%moreRows.length;
+  moreRows.forEach((row,i)=>{const on=i===active, x=40+(i%2)*352, y=168+Math.floor(i/2)*84;
+    box(ctx,x,y,336,70,on?row.color:p.dim,on?'#ffffff12':undefined);
+    label(ctx,row.name,x+18,y+24,19,on?row.color:p.fg);
+    label(ctx,row.tag.slice(0,30),x+18,y+52,12,on?p.fg:mix(p.fg,p.bg,.5));});
+}
+
 // 08 · A selector dial sweeps across project types and lands on a stack.
 function pick(ctx:Ctx, p:Palette, t:number) {
   const opts=['CONTENT SITE → ASTRO','REACT APP → NEXT.JS','URL STATE → TANSTACK','SVELTE TEAM → SVELTEKIT'];
@@ -143,7 +167,7 @@ function thanks(ctx:Ctx, p:Palette, t:number) {
 
 const programs: Record<string, (ctx:Ctx,p:Palette,t:number)=>void> = {
   references:thanks,
-  'what-is-a-framework':stack, 'the-map':mapProgram, 'usage-and-satisfaction':surveyProgram, 'pick-a-stack':pick,
+  'what-is-a-framework':stack, 'the-map':mapProgram, 'ui-frameworks':compareProgram, 'also-worth-knowing':moreProgram, 'usage-and-satisfaction':surveyProgram, 'pick-a-stack':pick,
 };
 
 /** Draw one frame of a chapter's CRT program into the area above the ticker. */
